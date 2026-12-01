@@ -5,7 +5,7 @@
 ## AddOnVersion: 010708
 ## APIVersion: 101051
 ## SavedVariables: CombatMetronomeSavedVars
-## DependsOn: LibAddonMenu-2.0>=43 libAddonKeybinds>=6 DariansUtilities>=10808 LibChatMessage>=120 LibNotification>=15
+## DependsOn: LibAddonMenu-2.0>=43 libAddonKeybinds>=6 LibChatMessage>=120 LibNotification>=15
 ## OptionalDependsOn: LibSetDetection
 
 ; This Add-on is not created by, affiliated with or sponsored by ZeniMax
@@ -14,15 +14,40 @@
 ; States and/or other countries. All rights reserved.
 ; You can read the full terms at https://account.elderscrollsonline.com/add-on-terms
 
-CombatMetronome.lua
-CMFunctions.lua
-CMLATracker.lua
-CMMiscellaneous.lua
-CMProgressbar.lua
-CMResources.lua
-CMSavedVariables.lua
-CMSettings.lua
-CMStacktracker.lua
-CMUserInterface.lua
-animations.xml
-bindings.xml
+# main
+main.lua
+misc.lua
+helpers.lua
+settings.lua
+svconverter.lua
+
+# light attack tracker
+latracker/main.lua
+latracker/misc.lua
+latracker/ui.lua
+latracker/settings.lua
+
+# progressbar
+progressbar/main.lua
+progressbar/misc.lua
+progressbar/tracker.lua
+progressbar/ui.lua
+progressbar/settings.lua
+progressbar/bindings.xml
+
+# resource tracker
+resources/main.lua
+resources/misc.lua
+resources/ui.lua
+resources/settings.lua
+
+# stack tracker
+stacktracker/main.lua
+stacktracker/misc.lua
+stacktracker/ui.lua
+stacktracker/settings.lua
+stacktracker/animations.xml
+
+# languages
+lang/default.lua
+lang/de.lua

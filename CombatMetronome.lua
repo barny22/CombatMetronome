@@ -1,23 +1,3 @@
--- local Util = DAL:Use("DariansUtilities", 6)
--- CombatMetronome = DAL:Def("CombatMetronome", 4, 1, {
---     onLoad = function(self) self:Init() end,
--- })
-
-local beta = true
-
-CombatMetronome = {
-    name = "CombatMetronome",
-    version = {
-		["patch"] = 1,
-		["major"] = 7,
-		["minor"] = 8,
-	},
-	API = GetAPIVersion(),
-	beta = beta,
-}
-
-CombatMetronome.versionString = string.format("%s.%s.%s", CombatMetronome.version.patch, CombatMetronome.version.major, CombatMetronome.version.minor)
-CombatMetronome.versionCheck = tonumber(string.format("%s%02d%02d", CombatMetronome.version.patch, CombatMetronome.version.major, CombatMetronome.version.minor))
 
 local Util = DariansUtilities
 Util.Ability = Util.Ability or {}
@@ -32,10 +12,6 @@ LATracker.name = CombatMetronome.name.."LightAttackTracker"
 
 Util.onLoad(CombatMetronome, function(self) self:Init() end)
 
-ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_FORCE", "Force display")
-ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_SOUND_CUES", "Toggle metronome sound cues")
-ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_TICK", "Toggle 'tick'")
-ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_TOCK", "Toggle 'tock'")
 
 	-------------------------------------
 	---- Initialize Combat Metronome ----

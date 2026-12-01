@@ -73,65 +73,6 @@ function CombatMetronome:BuildUI()
 		self.Progressbar.timeLabel:SetText("")
 		self.Progressbar.timeLabel:SetDrawLayer(4)
 		self.Progressbar.timeLabel:SetDrawTier(2)
-			
-    -------------------------------
-	---- Create label Controls ----
-	-------------------------------
-
-		self.Resources = self.Resources or {}
-		self.Resources.frame = self.Resources.frame or Util.Controls:NewFrame(self.name.."ResourcesFrame", "Resource Labels")
-		self.Resources.frame:SetDimensionConstraints(MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT)
-		self.Resources.frame:SetHandler("OnMoveStop", function(...)
-			CombatMetronome.SV.Resources.xOffset = self.Resources.frame:GetLeft()
-			CombatMetronome.SV.Resources.yOffset = self.Resources.frame:GetTop()
-		end)
-		self.Resources.frame:SetHandler("OnResizeStop", function(...)
-			CombatMetronome.SV.Resources.width = self.Resources.frame:GetWidth()
-			CombatMetronome.SV.Resources.height = self.Resources.frame:GetHeight()
-		end)
-
-		self.Resources.ultLabel = self.Resources.ultLabel or WINDOW_MANAGER:CreateControl(self.name.."UltLabel", self.Resources.frame, CT_LABEL)
-		self.Resources.ultLabel:SetText("")
-
-		self.Resources.stamLabel = self.Resources.stamLabel or WINDOW_MANAGER:CreateControl(self.name.."StamLabel", self.Resources.frame, CT_LABEL)
-		self.Resources.stamLabel:SetText("")
-
-		self.Resources.magLabel = self.Resources.magLabel or WINDOW_MANAGER:CreateControl(self.name.."MagLabel", self.Resources.frame, CT_LABEL)
-		self.Resources.magLabel:SetText("")
-
-		self.Resources.hpLabel = self.Resources.hpLabel or WINDOW_MANAGER:CreateControl(self.name.."HPLabel", self.Resources.frame, CT_LABEL)
-		self.Resources.hpLabel:SetText("")
-		
-		--------------------------
-		---- Execute Reminder ----
-		--------------------------
-		
-		self.Resources.executeFrame = self.Resources.executeFrame or Util.Controls:NewFrame(self.name.."ExecuteFrame", "")
-		self.Resources.executeFrame:ClearAnchors()
-		self.Resources.executeFrame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, CombatMetronome.SV.Resources.executeX, CombatMetronome.SV.Resources.executeY)
-		self.Resources.executeFrame:SetUnlocked(CombatMetronome.SV.Resources.unlockExecuteReminder)
-		self.Resources.executeFrame:SetHidden(not CombatMetronome.SV.Resources.unlockExecuteReminder)
-		self.Resources.executeFrame:SetDimensionConstraints(MIN_WIDTH, MIN_HEIGHT, MAX_WIDTH, MAX_HEIGHT)
-		self.Resources.executeFrame:SetDimensions(CombatMetronome.SV.Resources.executeWidth, CombatMetronome.SV.Resources.executeHeight)
-		self.Resources.executeFrame:SetHandler("OnMoveStop", function(...)
-			CombatMetronome.SV.Resources.executeX = self.Resources.executeFrame:GetLeft()
-			CombatMetronome.SV.Resources.executeY = self.Resources.executeFrame:GetTop()
-		end)
-		self.Resources.executeFrame:SetHandler("OnResizeStop", function(...)
-			CombatMetronome.SV.Resources.executeHeight = self.Resources.executeFrame:GetHeight()
-			self.Resources.executeLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.executeHeight, CombatMetronome.SV.Progressbar.fontStyle))
-			CombatMetronome.SV.Resources.executeWidth = self.Resources.executeLabel:GetWidth()
-			self.Resources.executeFrame:SetWidth(CombatMetronome.SV.Resources.executeWidth)
-			self.Resources.executeLabel:ClearAnchors()
-			self.Resources.executeLabel:SetAnchor(TOPLEFT, self.Resources.executeFrame, TOPLEFT, 0, -CombatMetronome.SV.Resources.executeHeight/10)
-		end)
-		self.Resources.executeLabel = self.Resources.executeLabel or WINDOW_MANAGER:CreateControl(self.name.."ExecuteLabel", self.Resources.executeFrame, CT_LABEL)
-		self.Resources.executeLabel:SetText("EXECUTE!")
-		self.Resources.executeLabel:SetColor(unpack(CombatMetronome.SV.Resources.executeColor))
-		self.Resources.executeLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.executeHeight, CombatMetronome.SV.Progressbar.fontStyle))
-		self.Resources.executeLabel:ClearAnchors()
-		self.Resources.executeLabel:SetAnchor(TOPLEFT, self.Resources.executeFrame, TOPLEFT, 0, -CombatMetronome.SV.Resources.executeHeight/10)
-		self.Resources.executeLabel:SetHidden(not CombatMetronome.SV.Resources.unlockExecuteReminder)
 	end
 	
 	local function FadeScenes(scene)
@@ -158,71 +99,60 @@ function CombatMetronome:BuildUI()
 		end
 	end
 	
-	local function ResourcesPosition(value)
-		self.Resources.frame:ClearAnchors()
-		if value == "UI" and CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
-			self.Resources.frame:SetAnchor(BOTTOM, self.Progressbar.frame, TOP, 0, 0)
-		elseif value == "UI" and not CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
-			self.Resources.frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, CombatMetronome.SV.Resources.xOffset, CombatMetronome.SV.Resources.yOffset)
-		elseif value == "Sample" and not CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
-			self.Resources.frame:SetAnchor(RIGHT, GuiRoot, RIGHT, -GuiRoot:GetWidth()/8, 0)
-		elseif value == "Sample" and CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
-			self.Resources.frame:SetAnchor(RIGHT, GuiRoot, RIGHT, -GuiRoot:GetWidth()/8, -GuiRoot:GetHeight()/6 - CombatMetronome.SV.Progressbar.height - CombatMetronome.SV.Resources.height/2)
-		end
-	end
+	-- local function ResourcesPosition(value)
+		-- self.Resources.frame:ClearAnchors()
+		-- if value == "UI" and CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
+			-- self.Resources.frame:SetAnchor(BOTTOM, self.Progressbar.frame, TOP, 0, 0)
+		-- elseif value == "UI" and not CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
+			-- self.Resources.frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, CombatMetronome.SV.Resources.xOffset, CombatMetronome.SV.Resources.yOffset)
+		-- elseif value == "Sample" and not CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
+			-- self.Resources.frame:SetAnchor(RIGHT, GuiRoot, RIGHT, -GuiRoot:GetWidth()/8, 0)
+		-- elseif value == "Sample" and CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
+			-- self.Resources.frame:SetAnchor(RIGHT, GuiRoot, RIGHT, -GuiRoot:GetWidth()/8, -GuiRoot:GetHeight()/6 - CombatMetronome.SV.Progressbar.height - CombatMetronome.SV.Resources.height/2)
+		-- end
+	-- end
 		
 	local function Fonts()
-		self.Resources.hpLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.healthSize, CombatMetronome.SV.Progressbar.fontStyle))
-		self.Resources.magLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.magSize, CombatMetronome.SV.Progressbar.fontStyle))
-		self.Resources.stamLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.stamSize, CombatMetronome.SV.Progressbar.fontStyle))
-		self.Resources.ultLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Resources.ultSize, CombatMetronome.SV.Progressbar.fontStyle))
 		self.Progressbar.timeLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Progressbar.spellSize, CombatMetronome.SV.Progressbar.fontStyle))
 		self.Progressbar.spellLabel:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), CombatMetronome.SV.Progressbar.spellSize, CombatMetronome.SV.Progressbar.fontStyle))
 	end
-	
-	local function LabelColors()
-		self.Resources.hpLabel:SetColor(unpack(CombatMetronome.SV.Resources.healthColor))
-		self.Resources.magLabel:SetColor(unpack(CombatMetronome.SV.Resources.magColor))
-		self.Resources.stamLabel:SetColor(unpack(CombatMetronome.SV.Resources.stamColor))
-		self.Resources.ultLabel:SetColor(unpack(CombatMetronome.SV.Resources.ultColor))
-	end
-	
-	local function HiddenStates()
-		if self.Resources.showSample then
-			self.Resources.magLabel:SetHidden(not self.SV.Resources.showMagicka)
-			self.Resources.stamLabel:SetHidden(not self.SV.Resources.showStamina)
-			self.Resources.ultLabel:SetHidden(not self.SV.Resources.showUltimate)
-			self.Resources.hpLabel:SetHidden(not self.SV.Resources.showHealth)
-		else
-			self.Resources.magLabel:SetHidden(true)
-			self.Resources.stamLabel:SetHidden(true)
-			self.Resources.ultLabel:SetHidden(true)
-			self.Resources.hpLabel:SetHidden(true)
-		end
-		if self.Progressbar.showSample then
-			self.Progressbar.bar:SetHidden(false)
-			self.Progressbar.timeLabel:SetHidden(not self.SV.Progressbar.showTimeRemaining)
-			self.Progressbar.spellLabel:SetHidden(not self.SV.Progressbar.showSpell)
-			self.Progressbar.bar.backgroundTexture:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
-			self.Progressbar.bar.borderL:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
-			self.Progressbar.bar.borderR:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
-			local edgecolor = CombatMetronome.SV.Progressbar.makeItFancy and {1,1,1,1} or {1,1,1,0}
-			self.Progressbar.bar.background:SetEdgeColor(unpack(edgecolor))
-			self.Progressbar.spellIcon:SetHidden(not self.SV.Progressbar.showSpell)
-			self.Progressbar.spellIconBorder:SetHidden(not self.SV.Progressbar.showSpell)
-		else
-			self.Progressbar.bar:SetHidden(not CombatMetronome.SV.Progressbar.dontHide)
-			self.Progressbar.timeLabel:SetHidden(true)
-			self.Progressbar.spellLabel:SetHidden(true)
-			self.Progressbar.bar.backgroundTexture:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
-			self.Progressbar.bar.borderL:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
-			self.Progressbar.bar.borderR:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
-			local edgecolor = CombatMetronome.SV.Progressbar.makeItFancy and {1,1,1,1} or {1,1,1,0}
-			self.Progressbar.bar.background:SetEdgeColor(unpack(edgecolor))
-			self.Progressbar.spellIcon:SetHidden(true)
-			self.Progressbar.spellIconBorder:SetHidden(true)
-		end
-	end
+		
+	-- local function HiddenStates()
+		-- if self.Resources.showSample then
+			-- self.Resources.magLabel:SetHidden(not self.SV.Resources.showMagicka)
+			-- self.Resources.stamLabel:SetHidden(not self.SV.Resources.showStamina)
+			-- self.Resources.ultLabel:SetHidden(not self.SV.Resources.showUltimate)
+			-- self.Resources.hpLabel:SetHidden(not self.SV.Resources.showHealth)
+		-- else
+			-- self.Resources.magLabel:SetHidden(true)
+			-- self.Resources.stamLabel:SetHidden(true)
+			-- self.Resources.ultLabel:SetHidden(true)
+			-- self.Resources.hpLabel:SetHidden(true)
+		-- end
+		-- if self.Progressbar.showSample then
+			-- self.Progressbar.bar:SetHidden(false)
+			-- self.Progressbar.timeLabel:SetHidden(not self.SV.Progressbar.showTimeRemaining)
+			-- self.Progressbar.spellLabel:SetHidden(not self.SV.Progressbar.showSpell)
+			-- self.Progressbar.bar.backgroundTexture:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
+			-- self.Progressbar.bar.borderL:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
+			-- self.Progressbar.bar.borderR:SetHidden(not CombatMetronome.SV.Progressbar.makeItFancy)
+			-- local edgecolor = CombatMetronome.SV.Progressbar.makeItFancy and {1,1,1,1} or {1,1,1,0}
+			-- self.Progressbar.bar.background:SetEdgeColor(unpack(edgecolor))
+			-- self.Progressbar.spellIcon:SetHidden(not self.SV.Progressbar.showSpell)
+			-- self.Progressbar.spellIconBorder:SetHidden(not self.SV.Progressbar.showSpell)
+		-- else
+			-- self.Progressbar.bar:SetHidden(not CombatMetronome.SV.Progressbar.dontHide)
+			-- self.Progressbar.timeLabel:SetHidden(true)
+			-- self.Progressbar.spellLabel:SetHidden(true)
+			-- self.Progressbar.bar.backgroundTexture:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
+			-- self.Progressbar.bar.borderL:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
+			-- self.Progressbar.bar.borderR:SetHidden(not (CombatMetronome.SV.Progressbar.makeItFancy and CombatMetronome.SV.Progressbar.dontHide))
+			-- local edgecolor = CombatMetronome.SV.Progressbar.makeItFancy and {1,1,1,1} or {1,1,1,0}
+			-- self.Progressbar.bar.background:SetEdgeColor(unpack(edgecolor))
+			-- self.Progressbar.spellIcon:SetHidden(true)
+			-- self.Progressbar.spellIconBorder:SetHidden(true)
+		-- end
+	-- end
 	
 	local function Anchors()
 		self.Progressbar.timeLabel:ClearAnchors()
@@ -255,48 +185,6 @@ function CombatMetronome:BuildUI()
 			self.Progressbar.bar.align = CENTER
 		end
 		
-		-----------------------
-		---- Label Anchors ----
-		-----------------------
-		
-		self.Resources.hpLabel:ClearAnchors()
-		if CombatMetronome.SV.Resources.reticleHp then
-			self.Resources.hpLabel:SetAnchor(LEFT, GuiRoot, CENTER, 40, 0)
-		else
-			self.Resources.hpLabel:SetAnchor(BOTTOMRIGHT, self.Resources.frame, BOTTOMRIGHT, 0, 0)
-		end
-		self.Resources.magLabel:ClearAnchors()
-		self.Resources.stamLabel:ClearAnchors()
-		local magActive, stamActive
-		magActive = CombatMetronome.SV.Resources.showMagicka or (CombatMetronome.SV.Resources.coralBahsei and CombatMetronome.Resources.bahseiActive)
-		stamActive = CombatMetronome.SV.Resources.showStamina or (CombatMetronome.SV.Resources.coralBahsei and CombatMetronome.Resources.coralActive)
-		if CombatMetronome.SV.Resources.reticleMagStam then
-			if magActive and (not stamActive) then
-				self.Resources.magLabel:SetAnchor(RIGHT, GuiRoot, CENTER, -40, 0)
-			elseif stamActive and (not magActive) then
-				self.Resources.stamLabel:SetAnchor(RIGHT, GuiRoot, CENTER, -40, 0)
-			else
-				self.Resources.magLabel:SetAnchor(TOPLEFT, GuiRoot, CENTER, -80, 0)
-				self.Resources.stamLabel:SetAnchor(BOTTOMLEFT, GuiRoot, CENTER, -80, 0)
-			end
-		else
-			if magActive and (not stamActive) then
-				self.Resources.magLabel:SetAnchor(LEFT, self.Resources.frame, LEFT, 0, 0)
-			elseif stamActive and (not magActive) then
-				self.Resources.stamLabel:SetAnchor(LEFT, self.Resources.frame, LEFT, 0, 0)
-			else
-				self.Resources.magLabel:SetAnchor(TOPLEFT, self.Resources.frame, TOPLEFT, 0, 0)
-				self.Resources.stamLabel:SetAnchor(BOTTOMLEFT, self.Resources.frame, BOTTOMLEFT, 0, 0)
-			end
-		end
-		self.Resources.ultLabel:ClearAnchors()
-		self.Resources.ultLabel:SetAnchor(BOTTOM, self.Resources.frame, BOTTOM, 0, 0)
-		self.Resources.frame:ClearAnchors()
-		if CombatMetronome.SV.Resources.anchorResourcesToProgressbar then
-			self.Resources.frame:SetAnchor(BOTTOM, self.Progressbar.frame, TOP, 0, 0)
-		else
-			self.Resources.frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, CombatMetronome.SV.Resources.xOffset, CombatMetronome.SV.Resources.yOffset)
-		end
 	end
 	
 	local function Size()
@@ -729,47 +617,5 @@ function StackTracker:BuildUI(skill)
 	FadeScenes = FadeScenes,
 	Position = Position,
 	Hide = Hide,
-	}
-end
-
-	------------------------------------
-	---- Build Light Attack Tracker ----
-	------------------------------------
-CM.LATracker = CM.LATracker or {}
-local LATracker = CombatMetronome.LATracker
-
-function LATracker:BuildUI()
-	if not LATracker.frame then
-		LATracker.frame = Util.Controls:NewFrame(self.name.."Frame")
-		LATracker.frame:SetDimensionConstraints(50, 10, 300, 50)
-		LATracker.frame:SetHeight(CombatMetronome.SV.LATracker.height)
-		LATracker.frame:SetWidth(CombatMetronome.SV.LATracker.width)
-		LATracker.frame:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, CombatMetronome.SV.LATracker.xOffset, CombatMetronome.SV.LATracker.yOffset)
-	end
-	
-	LATracker.label = LATracker.label or WINDOW_MANAGER:CreateControl(self.name.."Label", LATracker.frame, CT_LABEL)
-	LATracker.label:SetHidden(true)
-	LATracker.label:SetText("")
-	LATracker.label:ClearAnchors()
-	LATracker.label:SetAnchor(CENTER, LATracker.frame, CENTER, 0, 0)
-	
-	local function LabelSettings()
-		LATracker.label:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), LATracker.frame:GetHeight(), CombatMetronome.SV.Progressbar.fontStyle))
-	end
-	
-	LATracker.frame:SetHandler("OnMoveStop", function(...)
-		CombatMetronome.SV.LATracker.xOffset = LATracker.frame:GetLeft()
-		CombatMetronome.SV.LATracker.yOffset = LATracker.frame:GetTop()
-	end)
-	LATracker.frame:SetHandler("OnResizeStop", function(...)
-		CombatMetronome.SV.LATracker.width = LATracker.frame:GetWidth()
-		CombatMetronome.SV.LATracker.height = LATracker.frame:GetHeight()
-		LATracker.label:SetFont(Util.Text.getFontString(tostring("$("..CombatMetronome.SV.Progressbar.labelFont..")"), math.min(LATracker.frame:GetHeight(), LATracker.frane:GetWidth()/5), CombatMetronome.SV.Progressbar.fontStyle))
-	end)
-	
-	LabelSettings()
-	
-	return {
-		LabelSettings = LabelSettings,
 	}
 end

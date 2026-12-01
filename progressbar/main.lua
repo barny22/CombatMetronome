@@ -1,3 +1,12 @@
+CombatMetronome = CombatMetronome or {Progressbar = {}, SV = {Progressbar = {}}}
+local cm = CombatMetronome
+local pb = cm.Progressbar
+local sv = cm.SV.Progressbar
+
+ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_SOUND_CUES", "Toggle metronome sound cues")
+ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_TICK", "Toggle 'tick'")
+ZO_CreateStringId("SI_BINDING_NAME_COMBATMETRONOME_TOGGLE_TOCK", "Toggle 'tock'")
+
 local Util = DariansUtilities
 Util.Ability = Util.Ability or {}
 Util.Ability.Tracker = Util.Ability.Tracker or {}
