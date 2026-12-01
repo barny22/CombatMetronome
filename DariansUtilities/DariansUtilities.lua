@@ -14,6 +14,8 @@ function Util.onLoad(addon, onLoad)
 	    onLoad(addon)
 	        
 	    addon.loaded = true
+		
+		EVENT_MANAGER:UnregisterForEvent(addon.name.."Load", EVENT_ADD_ON_LOADED)
 	end)
 end
 

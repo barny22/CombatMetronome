@@ -744,14 +744,16 @@ end
 
 function CombatMetronome:AutomaticSVCleanup()
 	local year, month, day = GetDateElementsFromTimestamp(GetTimeStamp())
-	if CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == year or (CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == year - 1 and CombatMetronome.SV.automaticSVCleanup.lastCleanup.month < month) then
-		CombatMetronome.debug:Print("No SV cleanup necessary. Last SV cleanup has taken place less than a year ago on "..CombatMetronome.SV.lastSVCleanup.lastCleanup.day.."-"..CombatMetronome.SV.lastSVCleanup.lastCleanup.month.."-"..CombatMetronome.SV.lastSVCleanup.lastCleanup.year)
-	elseif CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == 0 then
+	-- if CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == year or (CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == year - 1 and CombatMetronome.SV.automaticSVCleanup.lastCleanup.month < month) then
+		-- CombatMetronome.debug:Print("No SV cleanup necessary. Last SV cleanup has taken place less than a year ago on "..CombatMetronome.SV.automaticSVCleanup.lastCleanup.day.."-"..CombatMetronome.SV.automaticSVCleanup.lastCleanup.month.."-"..CombatMetronome.SV.automaticSVCleanup.lastCleanup.year)
+	if CombatMetronome.SV.automaticSVCleanup.lastCleanup.year == 0 then
 		CombatMetronome.debug:Print("No SV cleanup has taken place yet. Starting automatic cleanup.")
 		self:CleanupSVEntries()
-	elseif year > CombatMetronome.SV.automaticSVCleanup.lastCleanup.year and month >= CombatMetronome.SV.lastSVCleanup.lastCleanup.month then
+		CombatMetronome.SV.automaticSVCleanup.lastCleanup = {["year"] = year, ["month"] = month, ["day"] = day}
+	elseif year > CombatMetronome.SV.automaticSVCleanup.lastCleanup.year and month >= CombatMetronome.SV.automaticSVCleanup.lastCleanup.month then
 		CombatMetronome.debug:Print("Last SV cleanup was about a year ago. Starting automatic cleanup.")
 		self:CleanupSVEntries()
+		CombatMetronome.SV.automaticSVCleanup.lastCleanup = {["year"] = year, ["month"] = month, ["day"] = day}
 	end
 end
 
@@ -765,7 +767,7 @@ function CombatMetronome:CleanupSVEntries()
 	for id, SV in pairs(CombatMetronomeSavedVars.Default[GetDisplayName()]) do
 		local name = characterNames[id] or id
 		for section, var in pairs(SV) do
-			if CombatMetronome.DEFAULT_SAVED_VARS[section] ~= nil then
+			if CombatMetronome.DEFAULT_SAVED_VARS[section] ~= nil and section ~= "$LastCharacterName" then
 				if type(var) == "table" then
 					for entryName, entry in pairs(var) do
 						if CombatMetronome.DEFAULT_SAVED_VARS[section][entryName] == nil then
@@ -780,7 +782,6 @@ function CombatMetronome:CleanupSVEntries()
 			end
 		end
 	end
-	CombatMetronome.SV.lastSVCleanup = {["year"] = year, ["month"] = month, ["day"] = day}
 end
 
 function CombatMetronome:PrintDebug(debugType, message)

@@ -340,7 +340,7 @@ function CombatMetronome:RegisterItemsTracker()
 	EVENT_MANAGER:RegisterForEvent(
 		self.name.."InventoryItemInfo",
 		EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
-		function(_, bagId, slotId, _, _, _, stackCountChange, _, _, _, _)
+		function(_, _, slotId, _, _, _, stackCountChange, _, _, _, _)
 			if CombatMetronome.SV.Progressbar.trackGCD and self.gcdEvent.finished <= GetFrameTimeMilliseconds() then
 				if not self.Progressbar.synergy.wasUsed and stackCountChange == -1 and self.itemCache then
 					CombatMetronome:SetIconsAndNamesNil()
@@ -359,6 +359,20 @@ function CombatMetronome:RegisterItemsTracker()
 				end
 			end
 		end
+	)
+	
+	EVENT_MANAGER:AddFilterForEvent(
+		self.name.."InventoryItemInfo",
+		EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+		REGISTER_FILTER_BAG_ID,
+		BAG_BACKPACK
+	)
+	
+	EVENT_MANAGER:AddFilterForEvent(
+		self.name.."InventoryItemInfo",
+		EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+		REGISTER_FILTER_INVENTORY_UPDATE_REASON,
+		INVENTORY_UPDATE_REASON_DEFAULT
 	)
 	
 	self.itemTrackerRegistered = true

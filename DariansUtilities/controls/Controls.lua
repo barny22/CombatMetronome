@@ -5,6 +5,15 @@ Controls = Util.Controls
 
 local log = Util.log
 
+--------------
+-- Backdrop --
+--------------
+
+local function InitBackdrop(backdrop)
+	backdrop:SetEdgeColor(0, 0, 0, 0)
+	backdrop:SetEdgeTexture(nil, 1, 1, 0, 0)
+end
+
 function Controls:New(t, name, parent, layer)
 	local control = WINDOW_MANAGER:CreateControl(name, parent or GuiRoot, t)
 	control:SetDrawLayer(DL_OVERLAY)
@@ -17,15 +26,6 @@ function Controls:New(t, name, parent, layer)
 	end
 
 	return control
-end
-
---------------
--- Backdrop --
---------------
-
-function InitBackdrop(backdrop)
-	backdrop:SetEdgeColor(0, 0, 0, 0)
-	backdrop:SetEdgeTexture(nil, 1, 1, 0, 0)
 end
 
 --------------------

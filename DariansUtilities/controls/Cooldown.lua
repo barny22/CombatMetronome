@@ -7,7 +7,7 @@ local Cooldown = Util.Cooldown
 local DMUICooldownCount = 0
 
 function Cooldown:New(name)
-	o = { }
+	local o = { }
 	setmetatable(o, self)
 	self.__index = self
 
