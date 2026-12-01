@@ -341,8 +341,9 @@ function CombatMetronome:RegisterItemsTracker()
 		self.name.."InventoryItemInfo",
 		EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
 		function(_, _, slotId, _, _, _, stackCountChange, _, _, _, _)
+			if stackCountChange ~= -1 then return end
 			if CombatMetronome.SV.Progressbar.trackGCD and self.gcdEvent.finished <= GetFrameTimeMilliseconds() then
-				if not self.Progressbar.synergy.wasUsed and stackCountChange == -1 and self.itemCache then
+				if not self.Progressbar.synergy.wasUsed and self.itemCache then
 					CombatMetronome:SetIconsAndNamesNil()
 					self.Progressbar.itemUsed = {
 						["name"] = self.itemCache.name[slotId],
