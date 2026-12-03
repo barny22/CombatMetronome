@@ -1,6 +1,6 @@
 local LAM = LibAddonMenu2
 
-CombatMetronome = CombatMetronome or {DEFAULT_SAVED_VARS = {}, Progressbar = {}, Resources = {}, SV = {Progressbar = {}, Resources = {}}}
+CombatMetronome = CombatMetronome or {menu = {}, DEFAULT_SAVED_VARS = {}, Progressbar = {}, Resources = {}, SV = {Progressbar = {}, Resources = {}}}
 local cm = CombatMetronome
 local sv = CombatMetronome.SV
 
@@ -22,10 +22,13 @@ local fontStyles = {
 	"outline",
 }
 
+cm.menu.labelFonts = labelFonts
+cm.menu.fontStyles = fontStyles
+
 local metadata = {
 	type = "panel",
-	name = GetString(CM_menu_general),
-	displayName = GetString(CM_menu_general_display),
+	name = GetString(CM_menu_g_name),
+	displayName = GetString(CM_menu_g_display_name),
 	author = cm.author..", Darianopolis",
 	version = cm.versionString,
 	website = cm.websiteString,
@@ -43,8 +46,8 @@ local options = {
 	},
 	{
 		type = "checkbox",
-		name = "Account Wide",
-		tooltip = "Check for account wide addon settings",
+		name = GetString(CM_menu_g_account_wide),
+		tooltip = GetString(CM_menu_g_account_wide_TT),
 		getFunc = function() return sv.global end,
 		setFunc = function(value) 
 			if sv.global == value then return end
@@ -56,7 +59,7 @@ local options = {
 				)
 				if not sv.migrated then
 					self:CheckSavedVariables()
-					if sv.debug.enabled then CombatMetronome.debug:Print("Migrating saved variables") end
+					if sv.debug.enabled then CombatMetronome.debug:Print(GetString(CM_dbg_migrating_sv)) end
 				end
 				sv.global = true
 			else
@@ -65,7 +68,7 @@ local options = {
 				)
 				if not sv.migrated then
 					self:CheckSavedVariables()
-					if sv.debug.enabled then CombatMetronome.debug:Print("Migrating saved variables") end
+					if sv.debug.enabled then CombatMetronome.debug:Print(GetString(CM_dbg_migrating_sv)) end
 				end
 				sv.global = false
 			end
@@ -77,7 +80,7 @@ local options = {
 	},
 	{	
 		type = "checkbox",
-		name = "Automatic SV cleanup",
+		name = GetString(CM_menu_g_automatic_sv),
 		getFunc = function() return sv.automaticSVCleanup.enabled end,
 		setFunc = function(value)
 			sv.automaticSVCleanup.enabled = value
@@ -88,12 +91,12 @@ local options = {
 	},
 	{
 		type = "header",
-		name = "Font settings",
+		name = GetString(CM_menu_g_fonts_header),
 	}
 	{
 		type = "dropdown",
-		name = "Label font",
-		tooltip = "Font that is used for labels",
+		name = GetString(CM_menu_g_fonts),
+		tooltip = GetString(CM_menu_g_fonts_TT),
 		choices = labelFonts,
 		width = "half",
 		getFunc = function() return sv.labelFont end,
@@ -107,8 +110,8 @@ local options = {
 	},
 	{
 		type = "dropdown",
-		name = "Font Style",
-		tooltip = "Font style that is used for labels",
+		name = GetString(CM_menu_g_font_style),
+		tooltip = GetString(CM_menu_g_font_style_TT),
 		choices = fontStyles,
 		width = "half",
 		getFunc = function() return sv.Progressbar.fontStyle end,
@@ -126,7 +129,7 @@ local options = {
 	{	type = "divider"},
 	{	
 		type = "checkbox",
-		name = "Enable debugging",
+		name = GetString(CM_menu_dbg_enable),
 		disabled = function() if CombatMetronome.debug then return false else return true end end,
 		getFunc = function() return sv.debug.enabled end,
 		setFunc = function(value)
@@ -140,23 +143,23 @@ local options = {
 	},
 	{
 		type = "checkbox",
-		name = "Print timestamps",
-		tooltip = "Include timestamps in debug messages",
+		name = GetString(CM_menu_dbg_timestamps),
+		tooltip = GetString(CM_menu_dbg_timestamps_TT),
 		disabled = function() return not sv.debug.enabled end,
 		getFunc = function() return sv.debug.printTimestamps end,
 		setFunc = function(value) sv.debug.printTimestamps = value end,
 	},
 	{	
 		type = "submenu",
-		name = "Debug Options",
+		name = GetString(CM_menu_dbg_options),
 		disabled = function() return not sv.debug.enabled end,
 		controls = {
 			{
 				type = "header",
-				name = "Ability.lua",
+				name = GetString(CM_menu_dbg_ability_tracker),
 			},
 			{	type = "checkbox",
-				name = "Debug ability.lua triggers",
+				name = GetString(CM_menu_dbg_at_triggers),
 				getFunc = function() return sv.debug.triggers end,
 				setFunc = function(value)
 					sv.debug.triggers = value
@@ -166,8 +169,8 @@ local options = {
 			},
 			{
 				type = "slider",
-				name = "Ability trigger timer",
-				tooltip = "The goal is to set it as low as possible and still have all the spells triggered",
+				name = GetString(CM_menu_dbg_at_trigger_timer),
+				tooltip = GetString(CM_menu_dbg_at_trigger_timer_TT),
 				min = 50,
 				max = 400,
 				step = 10,
@@ -180,7 +183,7 @@ local options = {
 				end,
 			},
 			{	type = "checkbox",
-				name = "Debug ability.lua currentEvent",
+				name = GetString(CM_menu_dbg_at_current_event),
 				getFunc = function() return sv.debug.currentEvent end,
 				setFunc = function(value)
 					sv.debug.currentEvent = value
@@ -189,7 +192,7 @@ local options = {
 				width = "half",
 			},
 			{	type = "checkbox",
-				name = "Debug ability.lua queuedEvent",
+				name = GetString(CM_menu_dbg_at_queued_event),
 				getFunc = function() return sv.debug.eventCancel end,
 				setFunc = function(value)
 					sv.debug.eventCancel = value
@@ -198,7 +201,7 @@ local options = {
 				width = "half",
 			},
 			{	type = "checkbox",
-				name = "Debug ability.lua AbilityUsed()",
+				name = GetString(CM_menu_dbg_at_ability_used),
 				getFunc = function() return sv.debug.abilityUsed end,
 				setFunc = function(value)
 					sv.debug.abilityUsed = value
@@ -213,7 +216,7 @@ local options = {
 			-- },
 			{
 				type = "dropdown",
-				name = "Add ability ID to debug whitelist",
+				name = GetString(CM_menu_dbg_at_ability_wl_add),
 				choices = self.currentlyEquippedAbilities.list,
 				getFunc = function() end,
 				setFunc = function(selectedSkill)
@@ -227,7 +230,7 @@ local options = {
 			},
 			{
 				type = "dropdown",
-				name = "Delete from ability whitelist",
+				name = GetString(CM_menu_dbg_at_ability_wl_remove),
 				choices = sv.debug.abilityWhitelist.list or {},
 				getFunc = function() end,
 				setFunc = function(selectedSkill)
@@ -254,10 +257,10 @@ local options = {
 			},
 			{
 				type = "header",
-				name = "Sound",
+				name = GetString(CM_menu_dbg_audio),
 			},
 			{	type = "checkbox",
-				name = "'Tick' & 'Tock' triggers",
+				name = GetString(CM_menu_dbg_audio_tick_tock_triggers),
 				getFunc = function() return sv.debug.tickTock end,
 				setFunc = function(value)
 					sv.debug.tickTock = value

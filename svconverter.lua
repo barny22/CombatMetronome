@@ -1,127 +1,135 @@
-function CombatMetronome:CheckSavedVariables()
-	if _G["CombatMetronomeSavedVars"] and
-	   _G["CombatMetronomeSavedVars"].Default[GetDisplayName()] and
-	   _G["CombatMetronomeSavedVars"].Default[GetDisplayName()][GetCurrentCharacterId()] and
-	   _G["CombatMetronomeSavedVars"].Default[GetDisplayName()][GetCurrentCharacterId()].version == 1 then
-		for charId, sv in pairs(_G["CombatMetronomeSavedVars"].Default[GetDisplayName()]) do
+CombatMetronome = CombatMetronome or {}
+local cm = CombatMetronome
+
+function cm.CheckSavedVariables()
+	if CombatMetronomeSavedVars and
+		local acc = GetDisplayName()
+		CombatMetronomeSavedVars.Default[acc] and
+		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()] and
+		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 1 then
+		for charId, sv in pairs(CombatMetronomeSavedVars.Default[acc]) do
 			if sv.version == 1 then
-				_G["CombatMetronomeSavedVars"].Default[GetDisplayName()][charId] = {}
-				_G["CombatMetronomeSavedVars"].Default[GetDisplayName()][charId] = CombatMetronome:ConvertSavedVariables(sv)
+				CombatMetronomeSavedVars.Default[acc][charId] = {}
+				CombatMetronomeSavedVars.Default[acc][charId] = cm.ConvertSavedVariables(sv)
+			elseif sv.version == 2 and sv.Progressbar.labelFont then
+				sv.labelFont = sv.Progressbar.labelFont
+				sv.fontStyle = sv.Progressbar.fontStyle
 			end
 		end
 	end
 end
 
-function CombatMetronome:ConvertSavedVariables(oldSV)
+function cm.ConvertSavedVariables(oldSV)
 	local configCache = oldSV
-	self.SV = {}
-	self.SV.version = 2
-	self.SV.global = configCache.global
+	cm.SV = {}
+	local sv = cm.SV
+	sv.version = 2
+	sv.global = configCache.global
 	
-	self.SV.Progressbar = { }
-	self.SV.Progressbar.hide = configCache.hideProgressbar
-	self.SV.Progressbar.hideInPVP = configCache.hideCMInPVP
-	self.SV.Progressbar.xOffset = configCache.xOffset
-	self.SV.Progressbar.yOffset = configCache.yOffset
-	self.SV.Progressbar.width = configCache.width
-	self.SV.Progressbar.height = configCache.height
-	self.SV.Progressbar.dontHide = configCache.dontHide
-	self.SV.Progressbar.dontShowPing = configCache.dontShowPing
-	self.SV.Progressbar.lastBackgroundColor = configCache.lastBackgroundColor
-	self.SV.Progressbar.backgroundColor = configCache.backgroundColor
-	self.SV.Progressbar.progressColor = configCache.progressColor
-	self.SV.Progressbar.pingColor = configCache.pingColor
-	self.SV.Progressbar.channelColor = configCache.channelColor
-	self.SV.Progressbar.colorCache = configCache.colorCache
-	self.SV.Progressbar.changeOnChanneled = configCache.changeOnChanneled
-	self.SV.Progressbar.gcdAdjust = configCache.gcdAdjust
-	self.SV.Progressbar.barAlign = configCache.barAlign
-	self.SV.Progressbar.labelFont = configCache.labelFont
-	self.SV.Progressbar.fontStyle = configCache.fontStyle
-	self.SV.Progressbar.trackGCD = configCache.trackGCD
-	self.SV.Progressbar.displayPingOnHeavy = configCache.displayPingOnHeavy
-	self.SV.Progressbar.spellSize = configCache.spellSize
-	self.SV.Progressbar.globalHeavyAdjust = configCache.globalHeavyAdjust
-	self.SV.Progressbar.globalAbilityAdjust = configCache.globalAbilityAdjust
-	self.SV.Progressbar.abilityAdjusts = configCache.abilityAdjusts
-	self.SV.Progressbar.showSpell = configCache.showSpell
-	self.SV.Progressbar.showTimeRemaining = configCache.showTimeRemaining
-	self.SV.Progressbar.soundTickEnabled = configCache.soundTickEnabled
-	self.SV.Progressbar.tickVolume = configCache.tickVolume
-	self.SV.Progressbar.soundTickEffect = configCache.soundTickEffect
-	self.SV.Progressbar.soundTickOffset = configCache.soundTickOffset
-	self.SV.Progressbar.soundTockEnabled = configCache.soundTockEnabled
-	self.SV.Progressbar.soundTockEffect = configCache.soundTockEffect
-	self.SV.Progressbar.soundTockOffset = configCache.soundTockOffset
-	self.SV.Progressbar.stopHATracking = configCache.stopHATracking
-	self.SV.Progressbar.makeItFancy = configCache.makeItFancy
-	self.SV.Progressbar.maxLatency = configCache.maxLatency
-	self.SV.Progressbar.trackCollectibles = configCache.trackCollectibles
-	self.SV.Progressbar.trackMounting = configCache.trackMounting
-	self.SV.Progressbar.showMountNick = configCache.showMountNick
-	self.SV.Progressbar.trackItems = configCache.trackItems
-	self.SV.Progressbar.trackRolldodge = configCache.trackRolldodge
-	self.SV.Progressbar.trackKillingActions = configCache.trackKillingActions
-	self.SV.Progressbar.trackBreakingFree = configCache.trackBreakingFree
-	self.SV.Progressbar.showPingOnGCD = true
+	sv.Progressbar = { }
+	sv.Progressbar.hide = configCache.hideProgressbar
+	sv.Progressbar.hideInPVP = configCache.hideCMInPVP
+	sv.Progressbar.xOffset = configCache.xOffset
+	sv.Progressbar.yOffset = configCache.yOffset
+	sv.Progressbar.width = configCache.width
+	sv.Progressbar.height = configCache.height
+	sv.Progressbar.dontHide = configCache.dontHide
+	sv.Progressbar.dontShowPing = configCache.dontShowPing
+	sv.Progressbar.lastBackgroundColor = configCache.lastBackgroundColor
+	sv.Progressbar.backgroundColor = configCache.backgroundColor
+	sv.Progressbar.progressColor = configCache.progressColor
+	sv.Progressbar.pingColor = configCache.pingColor
+	sv.Progressbar.channelColor = configCache.channelColor
+	sv.Progressbar.colorCache = configCache.colorCache
+	sv.Progressbar.changeOnChanneled = configCache.changeOnChanneled
+	sv.Progressbar.gcdAdjust = configCache.gcdAdjust
+	sv.Progressbar.barAlign = configCache.barAlign
+	sv.Progressbar.labelFont = configCache.labelFont
+	sv.Progressbar.fontStyle = configCache.fontStyle
+	sv.Progressbar.trackGCD = configCache.trackGCD
+	sv.Progressbar.displayPingOnHeavy = configCache.displayPingOnHeavy
+	sv.Progressbar.spellSize = configCache.spellSize
+	sv.Progressbar.globalHeavyAdjust = configCache.globalHeavyAdjust
+	sv.Progressbar.globalAbilityAdjust = configCache.globalAbilityAdjust
+	sv.Progressbar.abilityAdjusts = configCache.abilityAdjusts
+	sv.Progressbar.showSpell = configCache.showSpell
+	sv.Progressbar.showTimeRemaining = configCache.showTimeRemaining
+	sv.Progressbar.soundTickEnabled = configCache.soundTickEnabled
+	sv.Progressbar.tickVolume = configCache.tickVolume
+	sv.Progressbar.soundTickEffect = configCache.soundTickEffect
+	sv.Progressbar.soundTickOffset = configCache.soundTickOffset
+	sv.Progressbar.soundTockEnabled = configCache.soundTockEnabled
+	sv.Progressbar.soundTockEffect = configCache.soundTockEffect
+	sv.Progressbar.soundTockOffset = configCache.soundTockOffset
+	sv.Progressbar.stopHATracking = configCache.stopHATracking
+	sv.Progressbar.makeItFancy = configCache.makeItFancy
+	sv.Progressbar.maxLatency = configCache.maxLatency
+	sv.Progressbar.trackCollectibles = configCache.trackCollectibles
+	sv.Progressbar.trackMounting = configCache.trackMounting
+	sv.Progressbar.showMountNick = configCache.showMountNick
+	sv.Progressbar.trackItems = configCache.trackItems
+	sv.Progressbar.trackRolldodge = configCache.trackRolldodge
+	sv.Progressbar.trackKillingActions = configCache.trackKillingActions
+	sv.Progressbar.trackBreakingFree = configCache.trackBreakingFree
+	sv.Progressbar.showPingOnGCD = true
 	
-	self.SV.Resources = { }
-	self.SV.Resources.anchorResourcesToProgressbar = configCache.anchorResourcesToProgressbar
-	self.SV.Resources.hideInPVP = configCache.hideResourcesInPVP
-	self.SV.Resources.xOffset = configCache.labelFrameXOffset
-	self.SV.Resources.yOffset = configCache.labelFrameYOffset
-	self.SV.Resources.width = configCache.labelFrameWidth
-	self.SV.Resources.height = configCache.labelFrameHeight
-	self.SV.Resources.showResources = configCache.showResources
-	self.SV.Resources.showUltimate = configCache.showUltimate
-	self.SV.Resources.showStamina = configCache.showStamina
-	self.SV.Resources.showMagicka = configCache.showMagicka
-	self.SV.Resources.showHealth = configCache.showHealth
-	self.SV.Resources.ultColor = configCache.ultColor
-	self.SV.Resources.magColor = configCache.magColor
-	self.SV.Resources.stamColor = configCache.stamColor
-	self.SV.Resources.healthColor = configCache.healthColor
-	self.SV.Resources.healthHighligtColor = configCache.healthHighligtColor
-	self.SV.Resources.stamSize = configCache.stamSize
-	self.SV.Resources.magSize = configCache.magSize
-	self.SV.Resources.ultSize = configCache.ultSize
-	self.SV.Resources.healthSize = configCache.healthSize
-	self.SV.Resources.showResourcesForGuard = configCache.showResourcesForGuard
-	self.SV.Resources.hpHighlightThreshold = configCache.hpHighlightThreshold
-	self.SV.Resources.reticleHp = configCache.reticleHp
+	sv.Resources = { }
+	sv.Resources.anchorResourcesToProgressbar = configCache.anchorResourcesToProgressbar
+	sv.Resources.hideInPVP = configCache.hideResourcesInPVP
+	sv.Resources.xOffset = configCache.labelFrameXOffset
+	sv.Resources.yOffset = configCache.labelFrameYOffset
+	sv.Resources.width = configCache.labelFrameWidth
+	sv.Resources.height = configCache.labelFrameHeight
+	sv.Resources.showResources = configCache.showResources
+	sv.Resources.showUltimate = configCache.showUltimate
+	sv.Resources.showStamina = configCache.showStamina
+	sv.Resources.showMagicka = configCache.showMagicka
+	sv.Resources.showHealth = configCache.showHealth
+	sv.Resources.ultColor = configCache.ultColor
+	sv.Resources.magColor = configCache.magColor
+	sv.Resources.stamColor = configCache.stamColor
+	sv.Resources.healthColor = configCache.healthColor
+	sv.Resources.healthHighligtColor = configCache.healthHighligtColor
+	sv.Resources.stamSize = configCache.stamSize
+	sv.Resources.magSize = configCache.magSize
+	sv.Resources.ultSize = configCache.ultSize
+	sv.Resources.healthSize = configCache.healthSize
+	sv.Resources.showResourcesForGuard = configCache.showResourcesForGuard
+	sv.Resources.hpHighlightThreshold = configCache.hpHighlightThreshold
+	sv.Resources.reticleHp = configCache.reticleHp
 	
-	self.SV.StackTracker = { }
-	self.SV.StackTracker.isUnlocked = configCache.trackerIsUnlocked
-	self.SV.StackTracker.hideInPVP = configCache.hideTrackerInPVP
-	self.SV.StackTracker.trackMW = configCache.trackMW
-	self.SV.StackTracker.trackBA = configCache.trackBA
-	self.SV.StackTracker.trackGF = configCache.trackGF
-	self.SV.StackTracker.trackCrux = configCache.trackCrux
-	self.SV.StackTracker.trackFS = configCache.trackFS
-	self.SV.StackTracker.indicatorSize = configCache.indicatorSize
-	self.SV.StackTracker.xOffset = configCache.trackerX
-	self.SV.StackTracker.yOffset = configCache.trackerY
-	self.SV.StackTracker.hideTracker = configCache.hideTracker
-	self.SV.StackTracker.playSound = configCache.trackerPlaySound
-	self.SV.StackTracker.volume = configCache.trackerVolume
-	self.SV.StackTracker.hightlightOnFullStacks = configCache.hightlightOnFullStacks
-	self.SV.StackTracker.sound = configCache.trackerSound
+	sv.StackTracker = { }
+	sv.StackTracker.isUnlocked = configCache.trackerIsUnlocked
+	sv.StackTracker.hideInPVP = configCache.hideTrackerInPVP
+	sv.StackTracker.trackMW = configCache.trackMW
+	sv.StackTracker.trackBA = configCache.trackBA
+	sv.StackTracker.trackGF = configCache.trackGF
+	sv.StackTracker.trackCrux = configCache.trackCrux
+	sv.StackTracker.trackFS = configCache.trackFS
+	sv.StackTracker.indicatorSize = configCache.indicatorSize
+	sv.StackTracker.xOffset = configCache.trackerX
+	sv.StackTracker.yOffset = configCache.trackerY
+	sv.StackTracker.hideTracker = configCache.hideTracker
+	sv.StackTracker.playSound = configCache.trackerPlaySound
+	sv.StackTracker.volume = configCache.trackerVolume
+	sv.StackTracker.hightlightOnFullStacks = configCache.hightlightOnFullStacks
+	sv.StackTracker.sound = configCache.trackerSound
 	
-	self.SV.LATracker = { }
-	self.SV.LATracker.xOffset = configCache.LATrackerXOffset
-	self.SV.LATracker.yOffset = configCache.LATrackerYOffset
-	self.SV.LATracker.width = configCache.LATrackerWidth
-	self.SV.LATracker.height = configCache.LATrackerHeight
-	self.SV.LATracker.choice = configCache.laTrackerChoice
-	self.SV.LATracker.timeTilHiding = configCache.timeTilHidingLATracker
-	self.SV.LATracker.isUnlocked = configCache.laTrackerIsUnlocked
-	self.SV.LATracker.hideInPVP	= configCache.hideLATrackerInPVP
+	sv.LATracker = { }
+	sv.LATracker.xOffset = configCache.LATrackerXOffset
+	sv.LATracker.yOffset = configCache.LATrackerYOffset
+	sv.LATracker.width = configCache.LATrackerWidth
+	sv.LATracker.height = configCache.LATrackerHeight
+	sv.LATracker.choice = configCache.laTrackerChoice
+	sv.LATracker.timeTilHiding = configCache.timeTilHidingLATracker
+	sv.LATracker.isUnlocked = configCache.laTrackerIsUnlocked
+	sv.LATracker.hideInPVP	= configCache.hideLATrackerInPVP
 	
-	self.SV.debug = { }
-	self.SV.debug.enabled = false
-	self.SV.debug.triggers = false
-	self.SV.debug.currentEvent = false
-	self.SV.debug.triggerTimer = 170
+	sv.debug = { }
+	sv.debug.enabled = false
+	sv.debug.triggers = false
+	sv.debug.currentEvent = false
+	sv.debug.triggerTimer = 170
 	
-	return self.SV
+	return sv
 end

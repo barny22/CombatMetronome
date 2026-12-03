@@ -1,7 +1,13 @@
-CombatMetronome = CombatMetronome or {DEFAULT_SAVED_VARS = {debug = {}}}
+CombatMetronome = CombatMetronome or {menu = {}, Progressbar = {}, DEFAULT_SAVED_VARS = {}}
 local cm = CombatMetronome
 
-cm.warningSounds = {
+do
+	if not cm.menu then cm.menu = {} end
+	if not cm.Progressbar then cm.Progressbar end
+	if not cm.DEFAULT_SAVED_VARS then cm.DEFAULT_SAVED_VARS = {} end
+end
+
+cm.menu.warningSounds = {
 	"Ability_Companion_Ultimate_Ready",
     "Ability_Ultimate_Ready_Sound",
 	"Ability_Weapon_Swap_Fail",
@@ -16,7 +22,7 @@ cm.warningSounds = {
     "Quest_Shared",
 }
 
-cm.FESTIVAL_IDS = {
+cm.Progressbar.FESTIVAL_IDS = {
 	[242982] = {
 		["name"] = Util.Text.CropZOSString(GetAbilityName(242982), "ability"),
 		["icon"] = "/art/fx/texture/snowball.dds",
@@ -63,12 +69,10 @@ local debugs = {
 	tickTock = false,
 }
 
+cm.DEFAULT_SAVED_VARS.debug = debugs
+
 do
 	for var, entry in pairs(defaults) do
 		cm.DEFAULT_SAVED_VARS[var] = entry
-	end
-	
-	for dbg, entry in pairs(debugs) do
-		cm.DEFAULT_SAVED_VARS.debug[dbg] = entry
 	end
 end
