@@ -6,24 +6,50 @@ function cm.CheckSavedVariables()
 		local acc = GetDisplayName()
 		CombatMetronomeSavedVars.Default[acc] and
 		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()] and
-		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 1 then
+		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 1 or CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 2 then
 		for charId, sv in pairs(CombatMetronomeSavedVars.Default[acc]) do
 			if sv.version == 1 then
 				CombatMetronomeSavedVars.Default[acc][charId] = {}
-				CombatMetronomeSavedVars.Default[acc][charId] = cm.ConvertSavedVariables(sv)
+				CombatMetronomeSavedVars.Default[acc][charId] = cm.ConvertSavedVariablesToVersion2(sv)
 			elseif sv.version == 2 and sv.Progressbar.labelFont then
+				sv.version = 3
+				
+				cm.debug:Print(zo_strformat(GetString(CM_dbg_migrating_sv), sv.version))
+				
 				sv.labelFont = sv.Progressbar.labelFont
 				sv.fontStyle = sv.Progressbar.fontStyle
+				sv.Progressbar.labelFont = nil
+				sv.Progressbar.fontStyle = nil
+				local inUse = false
+				if sv.Progressbar.hide then
+					sv.Progressbar.inUse = false
+				else
+					sv.Progressbar.inUse = true
+					inUse = true
+				end
+				sv.Progressbar.hide = nil
+				if sv.Resources.coralBahsei or sv.Resources.showUltimate or sv.Resources.showStamina or sv.Resources.showMagicka or sv.Resources.showHealth or sv.Resources.showExecuteReminder then
+					sv.Resources.inUse = true
+					inUse = true
+				end
+				if sv.LATracker.choice ~= GetString(CM_LA_choice_nothing) then
+					sv.LATracker.inUse = true
+					inUse = true
+				end
+				sv.inUse = inUse
 			end
 		end
 	end
 end
 
-function cm.ConvertSavedVariables(oldSV)
+function cm.ConvertSavedVariablesToVersion2(oldSV)	
 	local configCache = oldSV
 	cm.SV = {}
 	local sv = cm.SV
 	sv.version = 2
+	
+	cm.debug:Print(zo_strformat(GetString(CM_dbg_migrating_sv), sv.version))
+	
 	sv.global = configCache.global
 	
 	sv.Progressbar = { }

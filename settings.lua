@@ -27,8 +27,8 @@ cm.menu.fontStyles = fontStyles
 
 local metadata = {
 	type = "panel",
-	name = GetString(CM_menu_g_name),
-	displayName = GetString(CM_menu_g_display_name),
+	name = zo_strformat(GetString(CM_menu_g_name), cm.name),
+	displayName = zo_strformat(GetString(CM_menu_g_display_name), cm.displayName),
 	author = cm.author..", Darianopolis",
 	version = cm.versionString,
 	website = cm.websiteString,
@@ -55,7 +55,7 @@ local options = {
 			if value then
 				sv.global = true
 				sv = ZO_SavedVars:NewAccountWide(
-					"CombatMetronomeSavedVars", 2, nil, cm.DEFAULT_SAVED_VARS
+					"CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS
 				)
 				if not sv.migrated then
 					self:CheckSavedVariables()
@@ -64,7 +64,7 @@ local options = {
 				sv.global = true
 			else
 				sv = ZO_SavedVars:NewCharacterIdSettings(
-					"CombatMetronomeSavedVars", 2, nil, cm.DEFAULT_SAVED_VARS
+					"CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS
 				)
 				if not sv.migrated then
 					self:CheckSavedVariables()

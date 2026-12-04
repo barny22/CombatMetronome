@@ -5,8 +5,8 @@ local cm = CombatMetronome
 ZO_CreateStringId("CM_menu_general_settings", "General settings")
 
 -- General menu
-ZO_CreateStringId("CM_menu_g_name", zo_strformat("<<1>> - General", cm.name))
-ZO_CreateStringId("CM_menu_g_display_name", zo_strformat("<<1>> - General", cm.displayName))
+ZO_CreateStringId("CM_menu_g_name", "<<1>> - General")
+ZO_CreateStringId("CM_menu_g_display_name", "<<1>> - General")
 ZO_CreateStringId("CM_menu_g_account_wide", "Account Wide")
 ZO_CreateStringId("CM_menu_g_account_wide_TT", "Check for account wide addon settings")
 ZO_CreateStringId("CM_menu_g_automatic_sv", "Automatic SV cleanup")
@@ -56,4 +56,4 @@ ZO_CreateStringId("CM_LA_record_numLA", "Total amount of light attacks: <<1>>")
 ZO_CreateStringId("CM_LA_record_las", "This equals to <<1>> la/s")
 
 -- debug messages
-ZO_CreateStringId("CM_dbg_migrating_sv", "Migrating saved variables")
+ZO_CreateStringId("CM_dbg_migrating_sv", "Migrating saved variables to version '<<1>>'")

@@ -1,4 +1,4 @@
-CombatMetronome = CombatMetronome or {menu = {}, Progressbar = {}, DEFAULT_SAVED_VARS = {}}
+CombatMetronome = CombatMetronome or {}
 local cm = CombatMetronome
 
 do
@@ -38,7 +38,7 @@ cm.Progressbar.FESTIVAL_IDS = {
 }
 
 local defaults = {
-	version = 2,
+	version = 3,
 	lastAddOnVersion = 0,
 	showBetaMessage = true,
 	automaticSVCleanup = {
@@ -52,6 +52,7 @@ local defaults = {
 	global = true,
 	labelFont = "CHAT_FONT",
 	fontStyle = "outline",
+	isOnline = true,
 }
 
 local debugs = {

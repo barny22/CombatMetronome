@@ -7,6 +7,7 @@ stack.ALL_IDS = {}
 local defaults = {
 	isUnlocked = false,
 	onlyInCombat = true,
+	isOnline = false,
 }
 stack.ABILITIES_USING_OR_GENERATING_CRUX = {[182977] = true, [183006] = true, [183047] = true, [183122] = true, [183165] = true, [183241] = true, [183261] = true, [183430] = true, [183537] = true, [183542] = true, [185794] = true, [185803] = true, [185805] = true, [185823] = true, [185842] = true, [185894] = true, [185901] = true, [185908] = true, [186189] = true, [186191] = true, [186193] = true, [186200] = true, [186207] = true, [186209] = true, [186211] = true, [186220] = true, [186366] = true, [186452] = true, [186477] = true, [186531] = true, [188658] = true, [188780] = true, [188787] = true, [193331] = true, [193397] = true, [193398] = true, [194873] = true, [194875] = true, [198282] = true, [198288] = true, [198292] = true, [198309] = true, [198330] = true, [198537] = true, [198564] = true, [198567] = true, [238169] = true, [238174] = true, [238191] = true, [238238] = true, [238249] = true, [238429] = true, [238447] = true, [238482] = true, [238545] = true, [247126] = true}
 
