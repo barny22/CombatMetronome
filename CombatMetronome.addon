@@ -18,6 +18,7 @@
 main.lua
 misc.lua
 helpers.lua
+registerfunctions.lua
 settings.lua
 svconverter.lua
 

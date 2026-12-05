@@ -8,8 +8,16 @@ local TimeOfLastLA = 0
 local TimeBetweenLA = 0
 local LightAttacksPerSecond = 0
 
+function lat.TrackLightAttacks(res, slotType)
+	if (aSlotType == ACTION_SLOT_TYPE_LIGHT_ATTACK or aSlotType == ACTION_SLOT_TYPE_WEAPON_ATTACK) and (res == ACTION_RESULT_EFFECT_GAINED or res == ACTION_RESULT_CRITICAL_DAMAGE or res == ACTION_RESULT_DAMAGE) and time ~= self.lastLightAttack then
+		if tType == COMBAT_UNIT_TYPE_PLAYER and sv.hideInPVP and cm.metadata.inPVPZone then return end
+        Ability.Tracker:CallbackLightAttackUsed(time)
+        self.lastLightAttack = time
+	end
+end
+
 function lat:HandleLightAttacks(time)
-	if sv.hideInPVP and cm.inPVPZone then
+	if sv.hideInPVP and cm.metadata.inPVPZone then
 		return
 	else
 		lat:NumberOfLightAttacks(time)
