@@ -52,7 +52,7 @@ local defaults = {
 	global = true,
 	labelFont = "CHAT_FONT",
 	fontStyle = "outline",
-	isOnline = true,
+	inUse = true,
 }
 
 local debugs = {

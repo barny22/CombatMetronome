@@ -59,10 +59,10 @@ local function Init()
 	
 	cm.CheckSavedVariables()
 	
-	cm.SV = ZO_SavedVars:NewCharacterIdSettings("CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS)
-	if cm.SV.global then
-		cm.SV = ZO_SavedVars:NewAccountWide("CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS)
-		cm.SV.global = true
+	cm.SV = ZO_SavedVars:NewAccountWide("CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS)
+	if not cm.SV.global then
+		cm.SV = ZO_SavedVars:NewCharacterIdSettings("CombatMetronomeSavedVars", 3, nil, cm.DEFAULT_SAVED_VARS)
+		cm.SV.global = false
 	end
 	
 	cm.debug = LibChatMessage("|ce11212C|rombat |ce11212M|retronome", "|ce11212CM|r")
@@ -85,8 +85,6 @@ local function Init()
 	InitializeModules()
 	BuildMenus()
 	Register()
-	
-	if not cm.metadata then cm.metadata = {} end
 	
 	cm.metadata.currentCharacterName = cm.formatZOSString(GetUnitName("player"), "name")
     cm.metadata.inCombat = IsUnitInCombat("player")

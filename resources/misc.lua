@@ -42,6 +42,7 @@ local defaults = {
 	executeY = (GuiRoot:GetHeight() - 50) / 2,
 	executeWidth = 303,
 	executeHeight = 50,
+	inUse = true,
 }
 
 do

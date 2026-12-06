@@ -30,9 +30,9 @@ local options = {
 		name = "Hide GCD Tracker",
 		tooltip = "Hides progress bar, in case you just need the stack tracker",
 		warning = "Activating this disables all other settings regarding the GCD Tracker",
-		getFunc = function() return CombatMetronome.SV.Progressbar.hide end,
+		getFunc = function() return CombatMetronome.SV.Progressbar.inUse end,
 		setFunc = function(value)
-			CombatMetronome.SV.Progressbar.hide  = value
+			CombatMetronome.SV.Progressbar.inUse  = not value
 			if value then
 				self:UnregisterCM()
 				self.Progressbar.bar:SetHidden(true)
@@ -49,7 +49,7 @@ local options = {
 		type = "checkbox",
 		name = "Hide progress bar in PVP Zones",
 		tooltip = "Hides progress bar in PVPZones to keep UI clean",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		getFunc = function() return CombatMetronome.SV.Progressbar.hideInPVP end,
 		setFunc = function(value)
 			CombatMetronome.SV.Progressbar.hideInPVP = value
@@ -62,7 +62,7 @@ local options = {
 		name = "How does it look?",
 		tooltip = "Shows bar at the right of the screen to check your settings. This bar is not resizable nor movable! This resets if you leave the menu.",
 		warning = "This temporarily disables the Unlock function and is disabled if progressbar is unlocked! Deactivate again to be able to unlock the bar.",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide or CombatMetronome.Progressbar.frame.IsUnlocked() end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse or CombatMetronome.Progressbar.frame.IsUnlocked() end,
 		default = false,
 		getFunc = function() return self.Progressbar.showSample end,
 		setFunc = function(value)
@@ -83,7 +83,7 @@ local options = {
 	{
 		type = "submenu",
 		name = "Position / Size",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		controls = {
 			{
 				type = "checkbox",
@@ -233,7 +233,7 @@ local options = {
 	{
 		type = "submenu",
 		name = "Visuals / Color / Layout",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		controls = {
 			{
 				type = "checkbox",
@@ -356,7 +356,7 @@ local options = {
 	{
 		type = "submenu",
 		name = "Behavior",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		controls = {
 			{
 				type = "checkbox",
@@ -694,7 +694,7 @@ local options = {
 	{
 		type = "submenu",
 		name = "Sound", 
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		controls = {
 			{
 				type = "slider",
@@ -917,7 +917,7 @@ local options = {
 		type = "submenu",
 		name = "Ability timer adjusts",
 		description = "Adjusts timers on specific skills - This is applied ON TOP of relevant global adjust",
-		disabled = function() return CombatMetronome.SV.Progressbar.hide end,
+		disabled = function() return not CombatMetronome.SV.Progressbar.inUse end,
 		controls = {
 			{
 				type = "dropdown",

@@ -10,6 +10,7 @@ local defaults = {
 	showLALogAfterFight = false,
 	hideInPVP = true,
 	isUnlocked = false,
+	inUse = false,
 }
 
 do

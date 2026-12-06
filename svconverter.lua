@@ -2,8 +2,8 @@ CombatMetronome = CombatMetronome or {}
 local cm = CombatMetronome
 
 function cm.CheckSavedVariables()
+	local acc = GetDisplayName()
 	if CombatMetronomeSavedVars and
-		local acc = GetDisplayName()
 		CombatMetronomeSavedVars.Default[acc] and
 		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()] and
 		CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 1 or CombatMetronomeSavedVars.Default[acc][GetCurrentCharacterId()].version == 2 then
@@ -35,6 +35,13 @@ function cm.CheckSavedVariables()
 				if sv.LATracker.choice ~= GetString(CM_LA_choice_nothing) then
 					sv.LATracker.inUse = true
 					inUse = true
+				end
+				for _, skillData in pairs(sv.StackTracker) do
+					if type(skillData) == "table" and skillData.tracked then
+						sv.StackTracker.inUse = true
+						inUse = true
+						break
+					end
 				end
 				sv.inUse = inUse
 			end

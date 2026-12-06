@@ -1,32 +1,35 @@
 CombatMetronome = CombatMetronome or {}
-local cm = CombatMetronome
 local em = EVENT_MANAGER
-local sv = cm.SV or {Progressbar = {}, LATracker = {}, Resources = {}, StackTracker = {}}
+local cm = CombatMetronome
+local lat = cm.LATracker
+local stack = cm.StackTracker
+local pb = cm.Progressbar
+local res = cm.Resources
+local sv = cm.SV
 
 cm.eventsRegistered = {}
 cm.modulesRegistered = {}
 cm.RegisterFunctions = {}
+cm.metaData = {}
 
 local er = cm.eventsRegistered
 local rf = cm.RegisterFunctions
-
-local needsOutgoingCombatEvents = sv.Progressbar.inUse or sv.LATracker.inUse or (cm.modulesRegistered.StackTracker and cm.modulesRegistered.StackTracker.CW)
 
 function rf.RegisterUpdater()
 	if cm.eventsRegistered.updater then return end
 	
 	em:RegisterForUpdate(cm.name.."Updater", 1000 / 60, function()
-		if cm.SV.Progressbar.inUse then
-			cm.Abilities.TrackerUpdate()
-			cm.Progressbar.Update()
+		if sv.Progressbar.inUse then
+			pb.TrackerUpdate()
+			pb.Update()
 		end
 		
-		if cm.SV.Resources.inUse then
-			cm.Resources.Update()
+		if sv.Resources.inUse then
+			res.Update()
 		end
 		
-		if cm.StackTracker.hasActiveTimers then
-			cm.StackTracker.UpdateTimers()
+		if stack.hasActiveTimers then
+			stack.UpdateTimers()
 		end
 	end)
 	cm.eventsRegistered.updater = true
@@ -43,23 +46,23 @@ function rf.RegisterMetadata()
 	if cm.eventsRegistered.metaData then return end
 	
 	em:RegisterForEvent(cm.name.."CombatStateChange", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
-		self.inCombat = inCombat == true
-		LATracker:ManageLATracker(inCombat)
-		if self.SV.StackTracker.onlyInCombat and not inCombat then
-			for skill, _ in pairs(StackTracker.availableSkills) do
-				StackTracker:HideTracker(skill, StackTracker.stacks[skill] == 0)
+		cm.metaData.inCombat = inCombat == true
+		
+		if sv.LATracker.inUse then lat.ManageLATracker(inCombat) end
+		
+		if stack.isActive then
+			if sv.StackTracker.onlyInCombat and not inCombat then
+				for skill, _ in pairs(stack.availableSkills) do
+					stack.HideTracker(skill, stack.stacks[skill] == 0)
+				end
 			end
-		else
-			for skill, _ in pairs(StackTracker.availableSkills) do
-				StackTracker:HideTracker(skill, false)
-			end
-		end
-		-- reset unlocked status on StackTrackers upon inCombat change
-		if self.SV.StackTracker.isUnlocked then
-			self.SV.StackTracker.isUnlocked = false
-			for skill, _ in pairs(StackTracker.availableSkills) do
-				if StackTracker.UI[skill] then 
-					StackTracker.UI[skill].stacksWindow:SetMovable(false)
+			-- reset unlocked status on StackTrackers upon inCombat change
+			if sv.StackTracker.isUnlocked then
+				sv.StackTracker.isUnlocked = false
+				for skill, _ in pairs(stack.availableSkills) do
+					if stack.UI[skill] then 
+						stack.UI[skill].stacksWindow:SetMovable(false)
+					end
 				end
 			end
 		end
@@ -70,20 +73,18 @@ function rf.RegisterMetadata()
 		cm.name.."CharacterLoaded",
 		EVENT_PLAYER_ACTIVATED,
 		function(_,_)
-			self.inPVPZone = self:IsInPvPZone()
-			self:CMPVPSwitch()
-			self:ResourcesPVPSwitch()
-			self.LATracker:DisplayText()
-			for skill, _ in pairs(CombatMetronome.StackTracker.SKILL_ATTRIBUTES) do	
-				StackTracker:PVPSwitch(skill)
+			if (sv.Progressbar.inUse and sv.Progressbar.hideInPVP) or (sv.Resources.inUse and sv.Resources.hideInPVP) or (sv.LATracker.inUse and sv.LATracker.hideInPVP) or (stack.isActive and sv.StackTracker.hideInPVP) then
+				cm.metaData.inPVPZone = IsPlayerInAvAWorld() or IsActiveWorldBattleground()
+				cm.PVPSwitch()
 			end
 			
-			-- Get current stack count if you left an instance
-			for skill, _ in pairs(StackTracker.availableSkills) do
-				-- if StackTracker.availableSkills[skill] and StackTracker:CheckIfSlotted(skill) and CombatMetronome.SV.StackTracker[skill].tracked then
-				if StackTracker.availableSkills[skill] and StackTracker.slottedSkills[skill] and CombatMetronome.SV.StackTracker[skill].tracked then
-					StackTracker.stacks[skill] = StackTracker:GetCurrentStacks(skill)
-					StackTracker:ChangeStackCount(skill, StackTracker.stacks[skill])
+			if stack.isActive then
+				-- Get current stack count if you left an instance
+				for skill, _ in pairs(stack.availableSkills) do
+					if stack.availableSkills[skill] and stack.slottedSkills[skill] and sv.StackTracker[skill].tracked then
+						stack.stacks[skill] = stack.GetCurrentStacks(skill)
+						stack.ChangeStackCount(skill, stack.stacks[skill])
+					end
 				end
 			end
 		end
@@ -94,7 +95,7 @@ end
 
 function rf.UnregisterMetadata()
 	if not cm.eventsRegistered.metaData then return end
-	if sv.Progressbar.inUse or sv.Resources.inUse or sv.LATracker.inUse or cm.StackTracker.isActive then return end
+	if sv.Progressbar.inUse or sv.Resources.inUse or sv.LATracker.inUse or stack.isActive then return end
 	
 	em:UnregisterForEvent(cm.name.."CombatStateChange", EVENT_PLAYER_COMBAT_STATE)
 	em:UnregisterForEvent(cm.name.."CharacterActivated", EVENT_PLAYER_ACTIVATED)
@@ -106,7 +107,8 @@ function rf.RegisterAbilityUpdaters()
 	if cm.eventsRegistered.abilityUpdaters then return end
 	
 	em:RegisterForEvent(cm.name.."BarSwap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function(...)
-		-- self:HandleBarSwap(...)
+		if sv.Progressbar.inUse then pb.HandleBarSwap(...) end
+		if stack.isActive or sv.Progressbar.inUse then cm.Abilities.GetSlottedAbilities(...) end
 	end)
 	
 	em:RegisterForEvent(
@@ -114,7 +116,7 @@ function rf.RegisterAbilityUpdaters()
         EVENT_ARMORY_BUILD_RESTORE_RESPONSE,
         function(_, result, _)
 			-- callLater needed, since the abilities are only updated after the event fired
-			zo_callLater(function() StackTracker:AbilityUpdater() end, 10)
+			zo_callLater(function() cm.Abilities.AbilityUpdater() end, 10)
 		end
     )
 	
@@ -125,13 +127,12 @@ function rf.RegisterAbilityUpdaters()
 			if result ~= RESPEC_RESULT_SUCCESS then
 				return
 			end
-			-- self.isRespec = true
-			StackTracker:AbilityUpdater()
+			cm.Abilities.AbilityUpdater()
         end
     )
 	
 	em:RegisterForEvent(cm.name.."FullSkillUpdate", EVENT_SKILLS_FULL_UPDATE, function() -- triggers after switching max resources to update ability costs
-        
+        cm.Abilities.AbilityUpdater()
     end)
 	
 	cm.eventsRegistered.abilityUpdaters = true
@@ -139,7 +140,7 @@ end
 
 function rf.UnregisterAbilityUpdaters()
 	if not cm.eventsRegistered.abilityUpdaters then return end
-	if sv.Progressbar.inUse or next(cm.modulesRegistered.StackTracker) then return end
+	if sv.Progressbar.inUse or sv.StackTracker.inUse then return end
 	
 	em:UnregisterForEvent(cm.name.."BarSwap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
 	em:UnregisterForEvent(cm.name.."ArmoryBuildRestore", EVENT_ARMORY_BUILD_RESTORE_RESPONSE)

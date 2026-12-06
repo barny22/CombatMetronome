@@ -2,9 +2,8 @@ CombatMetronome = CombatMetronome or {DEFAULT_SAVED_VARS = {Progressbar = {}}}
 local cm = CombatMetronome
 
 local defaults = {
-	hideProgressbar = false,
+	inUse = true,
 	hideInPVP = false,
-	hide = false,
 	showOOC = true,
 	xOffset = (GuiRoot:GetWidth() - 303) / 2,
 	yOffset = (GuiRoot:GetHeight() - 30) / 2,
