@@ -22,6 +22,9 @@ registerfunctions.lua
 settings.lua
 svconverter.lua
 
+# ability tracker
+abilities/main.lua
+
 # light attack tracker
 latracker/main.lua
 latracker/misc.lua

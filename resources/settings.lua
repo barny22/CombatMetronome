@@ -139,7 +139,7 @@ local options = {
 		getFunc = function() return CombatMetronome.SV.Resources.showExecuteReminder end,
 		setFunc = function(value)
 			CombatMetronome.SV.Resources.showExecuteReminder = value
-			if value then CombatMetronome:CalculateExecuteThreshold() end
+			cm.Abilities.CalculateExecuteThreshold() end
 		end,
 	},
 	{

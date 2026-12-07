@@ -4,9 +4,11 @@ local cm = CombatMetronome
 local sv = CombatMetronome.SV
 cm.Abilities = {}
 local ab = cm.Abilities
+local stack = cm.StackTracker
 local res = cm.Resources
 
-ab.currentlyEquippedAbilities = {data = {}, list = {}}
+-- ab.currentlyEquippedAbilities = {data = {}, list = {}}
+ab.currentlyActiveSkillLines = {}
 
 local hotbarCategories = {
 	-- category - slotsToUpdate
@@ -19,13 +21,64 @@ local hotbarCategories = {
 	[HOTBAR_CATEGORY_WEREWOLF] = ["HOTBAR_CATEGORY_WEREWOLF"],
 }
 
+local function GetActiveSkillLineIds()
+	ab.currentlyActiveSkillLines = {}
+	for i= 1, GetNumSkillLines() do
+		local _,_,isActive = GetSkillLineDynamicInfo(SKILL_TYPE_CLASS, i)
+		if isActive then
+			local id = GetSkillLineId(SKILL_TYPE_CLASS,i)
+			
+			ab.currentlyActiveSkillLines[id] = true
+			
+			if #ab.currentlyActiveSkillLines == 3 then break end
+		end
+	end
+end
+
+local function AreStackableAbilitiesActive()
+	local isActive = stack.isActive
+	for skill, tbl in pairs(cm.StackTracker.SKILL_ATTRIBUTES) do
+		for i = 1, #tbl.skillLineId do
+			if ab.currentlyActiveSkillLines[tbl.skillLineId[i]] then
+				stack.availableSkills[skill] = true
+				break
+			end
+			stack.availableSkills[skill] = nil
+		end
+	end
+	for skill in pairs(stack.availableSkills) do
+		if sv.StackTracker[skill].tracked and skill ~= "Crux" then
+			local morph = ""
+			if skill == "GF" then
+				morph = stack.GetActiveMorphData("GF")
+			elseif skill == "FS" then
+				morph = stack.GetActiveMorphData("FS")
+			else
+				morph = skill
+			end
+			for _, as in ipairs(ab.currentlyEquippedAbilities.data) do
+				if stack.ALL_IDS[as.id] then
+					stack.trackedIds[skill] = stack.BUFF_IDS[morph]
+					isActive = true
+					break
+				end
+			end
+		end
+		if #stack.availableSkills == 3 then break end
+	end
+	stack.isActive = isActive
+end
+
 function ab.AbilityUpdater()	
 	ab.GetSlottedAbilities(true, GetActiveHotbarCategory())
 	ab.BuildListOfCurrentlyEquippedAbilities()
 	
-	
 	if sv.StackTracker.inUse then
-		
+		GetActiveSkillLineIds()
+		stack.trackedIds = {}
+		AreStackableAbilitiesActive()
+		cm.RegisterFunctions.UnregisterStackTracker()
+		if stack.isActive then cm.RegisterFunctions.RegisterStackTracker() end
 	end
 end
 
@@ -55,6 +108,10 @@ local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategor
 					actionSlot.id = GetAbilityIdForCraftedAbilityId(GetSlotBoundId(i, j))
 				else
 					actionSlot.id = GetSlotBoundId(i, j)
+					if stack.ABILITIES_USING_OR_GENERATING_CRUX[actionSlot.id] and sv.StackTracker.Crux.tracked and not stack.trackedIds["Crux"] then
+						stack.trackedIds["Crux"] = stack.SKILL_ATTRIBUTES.Crux.id
+						stack.isActive = true
+					end
 				end
 				if (actionSlot.id ~= 0) and not IsAlreadyInList(actionSlot.id) then
 					actionSlot.icon = GetAbilityIcon(actionSlot.id)
@@ -75,6 +132,9 @@ end
 function ab.GetSlottedAbilities(didActiveHotbarChange, hotbarCategory)
 	if not didActiveHotbarChange then return end
 	
+	ab.currentlyEquippedAbilities = {data = {}, list = {}}
+	if stack.isActive then stack.isActive = false end
+	
 	if hotbarCategories[hotbarCategory] then
 		if hotbarCategory == HOTBAR_CATEGORY_PRIMARY or hotbarCategory == HOTBAR_CATEGORY_BACKUP then
 			ab.currentlyEquippedAbilities.data = StoreAbilitiesOnActionBar(HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP)
@@ -82,52 +142,32 @@ function ab.GetSlottedAbilities(didActiveHotbarChange, hotbarCategory)
 			ab.currentlyEquippedAbilities.data = StoreAbilitiesOnActionBar(hotbarCategory)
 		end
 	end
+	
+	ab.BuildListOfCurrentlyEquippedAbilities()
 end
 
 function ab.BuildListOfCurrentlyEquippedAbilities()
 	res.executeAbilityThreshold = 0
-	
-	self.currentlyEquippedAbilities.data = Util.Stacks:StoreAbilitiesOnActionBar()
-	
+		
 	-- clear current list
-	if self.currentlyEquippedAbilities.list then
-		for i in pairs(self.currentlyEquippedAbilities.list) do self.currentlyEquippedAbilities.list[i] = nil end
+	if ab.currentlyEquippedAbilities.list then
+		for i in pairs(ab.currentlyEquippedAbilities.list) do ab.currentlyEquippedAbilities.list[i] = nil end
 	end
 	
-	if not self.currentlyEquippedAbilities.list then self.currentlyEquippedAbilities.list = {} end
+	if not ab.currentlyEquippedAbilities.list then ab.currentlyEquippedAbilities.list = {} end
 	
 	local executeAbilityFound = false
-	self.StackTracker.slottedSkills = {}
-	for i, skill in ipairs(self.currentlyEquippedAbilities.data) do
-		self.currentlyEquippedAbilities.list[i] = tostring("|t20:20:"..skill.icon.."|t "..skill.name)
-		
-		-- SLOTTED Skills check
-		-- for skill in pairs(self.StackTracker.slottedSkills) do
-			-- self.StackTracker.slottedSkills[skill] = nil
-		-- end
-		
-		if self.StackTracker.AVAILABLE_TRACKING_IDS[skill.id] then
-			self.StackTracker.slottedSkills[self.StackTracker.AVAILABLE_TRACKING_IDS[skill.id]] = true
-		end
-		
-		if self.StackTracker.availableSkills.Crux and not self.StackTracker.slottedSkills.Crux then
-			for _, data in ipairs(self.currentlyEquippedAbilities.data) do
-				if self.StackTracker.ABILITIES_USING_OR_GENERATING_CRUX[data.id] then
-					self.StackTracker.slottedSkills.Crux = true
-					break
-				end
-				self.StackTracker.slottedSkills.Crux = false
-			end
-		end
-		
+	for i, skill in ipairs(ab.currentlyEquippedAbilities.data) do
+		ab.currentlyEquippedAbilities.list[i] = tostring("|t20:20:"..skill.icon.."|t "..skill.name)
+			
 		-- EXECUTE check
-		if self.Resources.EXECUTE_ABILITIES[skill.id] then
+		if res.EXECUTE_ABILITIES[skill.id] then
 			-- CombatMetronome.debug:Print("Execute ability found, adjusting execute threshold")
-			self.Resources.executeAbilityThreshold = math.max(self.Resources.EXECUTE_ABILITIES[skill.id], self.Resources.executeAbilityThreshold)
+			res.executeAbilityThreshold = math.max(res.EXECUTE_ABILITIES[skill.id], res.executeAbilityThreshold)
 		end
 		
 	end
-	self:CalculateExecuteThreshold()
+	ab.CalculateExecuteThreshold()
 	
 	-- refresh equipped ability list
 	local panelOptions = {
@@ -152,8 +192,8 @@ function ab.BuildListOfCurrentlyEquippedAbilities()
 	end
 end
 
-function CombatMetronome:CalculateExecuteThreshold()
-	self.Resources.executeThreshold = math.max(CombatMetronome.SV.Resources.showHealth and CombatMetronome.SV.Resources.hpHighlightThreshold or 0, self.Resources.executeAbilityThreshold)
+function ab.CalculateExecuteThreshold()
+	res.executeThreshold = math.max(sv.Resources.showHealth and sv.Resources.hpHighlightThreshold or 0, sv.Resources.showExecuteReminder and res.executeAbilityThreshold or 0)
 end
 
 function ab.updateScribedSkills()

@@ -1,32 +1,34 @@
-local Util = DariansUtilities
-Util.Stacks = Util.Stacks or {}
-CombatMetronome.StackTracker = CombatMetronome.StackTracker or {}
-local StackTracker = CombatMetronome.StackTracker
-local CM = CombatMetronome
+CombatMetronome = CombatMetronome or {}
+local cm = CombatMetronome
+cm.StackTracker =  {}
+local stack = cm.StackTracker
 
-	-------------------------------
-	---- Stack Tracker Updater ----
-	-------------------------------
-
-local animStart = false
-local trackerShouldBeVisible = false
-local sampleAnimationStarted = false
-local previousStack
-
---StackTracker IDs for easy access
-
-local IDS = {
-	["Crux"] = 184220,
-	["BA"] = 203447,
-	["MW"] = 122658,
-	["GF"] = 122585,
-	["MR"] = 122586,
-	["RF"] = 122587,
-	["FS"] = 114131,
-	["RS"] = 117638,
-	["VS"] = 117625,
-	["FI"] = 91416,
-}
+function stack.GetActiveMorphData(baseSkill)
+	local morph
+	local _,index,_,_,_,_ = GetAbilityProgressionXPInfoFromAbilityId(stack.SKILL_ATTRIBUTES[baseSkill].baseId)
+	-- morphId = GetSkillAbilityIndicesFromProgressionIndex(index)
+	local _,morphId,_ = GetAbilityProgressionInfo(index)
+	if baseSkill == "FS" then
+		if morphId == 1 then morph = "VS"
+		elseif morphId == 2 then morph = "RS"
+		else morph = "FS"
+		end
+		stack.UpdateMorphData(baseSkill, morph)
+	elseif baseSkill == "GF" then
+		if morphId == 1 then
+			morph = "RF"
+			stack.SKILL_ATTRIBUTES.GF.activation = 4
+		elseif morphId == 2 then
+			morph = "MR"
+			stack.SKILL_ATTRIBUTES.GF.activation = 5
+		else
+			morph = "GF"
+			stack.SKILL_ATTRIBUTES.GF.activation = 5
+		end
+		stack.UpdateMorphData(value, morph)
+	end
+	return morph
+end
 
 function Stacks:GetCurrentNumStacksOnPlayer(skill)
 	local stacks = {
@@ -65,6 +67,15 @@ function Stacks:GetCurrentNumStacksOnPlayer(skill)
 	-- end
 	return stacks[skill]
 end
+
+	-------------------------------
+	---- Stack Tracker Updater ----
+	-------------------------------
+
+local animStart = false
+local trackerShouldBeVisible = false
+local sampleAnimationStarted = false
+local previousStack
 
 local function HideTimers(skill)
 	local ui = StackTracker.UI[skill].indicator

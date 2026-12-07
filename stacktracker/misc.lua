@@ -74,6 +74,7 @@ stack.SKILL_ATTRIBUTES = {
 			RF = { buff = 122587, ability = 61927,},
 		},
 		skillLineId = {38,300},
+		baseId = 61902,
 		-- skillLineIndex = 10,
 	},
 	FS = {
@@ -99,6 +100,7 @@ stack.SKILL_ATTRIBUTES = {
 			}},
 		},
 		skillLineId = {131,312},
+		baseId = 114108,
 		-- skillLineIndex = 16,
 	},
 	FI = {
@@ -124,27 +126,34 @@ stack.SKILL_ATTRIBUTES = {
 	},	
 }
 
-stack.CRUX_SKILL_LINE_IDS = {}
-do
-	for _, skillLineId in ipairs(CombatMetronome.StackTracker.SKILL_ATTRIBUTES.Crux.skillLineId) do
-		CombatMetronome.StackTracker.CRUX_SKILL_LINE_IDS[skillLineId] = true
-	end
-end
+-- stack.CRUX_SKILL_LINE_IDS = {}
+-- do
+	-- for _, skillLineId in ipairs(stack.SKILL_ATTRIBUTES.Crux.skillLineId) do
+		-- CombatMetronome.StackTracker.CRUX_SKILL_LINE_IDS[skillLineId] = true
+	-- end
+-- end
+
+stack.MORPH_IDS = {}
+stack.BUFF_IDS = {}
 
 do
-	for skill, entry in pairs(CombatMetronome.StackTracker.SKILL_ATTRIBUTES) do
+	for skill, entry in pairs(stack.SKILL_ATTRIBUTES) do
 		if skill ~= "Crux" then
 			if entry.id.ability then
-				CombatMetronome.StackTracker.ALL_IDS[entry.id.ability] = skill
+				stack.ALL_IDS[entry.id.ability] = skill
+				stack.BUFF_IDS[skill] = entry.id.buff
 			else
 				for morph, ids in pairs(entry.id) do
 					if type(ids.ability) == "table" then
 						for i in ipairs(ids.ability) do
-							CombatMetronome.StackTracker.ALL_IDS[ids.ability[i]] = skill
+							stack.ALL_IDS[ids.ability[i]] = skill
+							stack.MORPH_IDS[ids.ability[i]] = morp
 						end
 					else
-						CombatMetronome.StackTracker.ALL_IDS[ids.ability] = skill
+						stack.ALL_IDS[ids.ability] = skill
+						stack.MORPH_IDS[ids.ability] = morph
 					end
+					stack.BUFF_IDS[morph] = ids.buff
 				end
 			end
 		end

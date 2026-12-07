@@ -363,7 +363,7 @@ function rf.RegisterProgressbar()
 	if sv.Progressbar.trackGCD then
 		if sv.Progressbar.trackItems then rf.RegisterItemsTracker() end
 		if sv.Progressbar.trackCollectibles then rf.RegisterCollectiblesTracker() end
-		if sv.Progressbar.trackSynergies then rf.RegisterSynergyTracker() end end
+		if sv.Progressbar.trackSynergies then rf.RegisterSynergyTracker() end
 	end
 	
 	cm.modulesRegistered.Progressbar = true
@@ -383,13 +383,43 @@ function rf.RegisterLATracker()
 	cm.modulesRegistered.LATracker = true
 end
 
+local function RegisterStackTrackerSkill(skill)	
+	local aId = stack.trackedIds[skill]
+	
+	local eventName = cm.name..skill.."Stacks"
+	
+	em:RegisterForEvent(
+		eventName,
+		EVENT_EFFECT_CHANGED,
+		function(...) stack.HandleEffectChanged(...) end
+	)
+	em:AddFilterForEvent(
+		eventName,
+		EVENT_EFFECT_CHANGED,
+		REGISTER_FILTER_ABILITY_ID,
+		aId
+	)
+	em:AddFilterForEvent(
+		eventName,
+		EVENT_EFFECT_CHANGED,
+		REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE ,
+		COMBAT_UNIT_TYPE_PLAYER
+	)
+	
+	stack.stacks[skill] = stack.GetCurrentStacks(skill)
+	-- stack.InitializeUI(skill)
+	
+	stack.ChangeStackCount(skill, stack.stacks[skill])
+end
+
 function rf.RegisterStackTracker()
 	if not cm.modulesRegistered.StackTracker then cm.modulesRegistered.StackTracker = {} end
-	for skill in pairs() do
+	for skill, id in pairs(stack.trackedIds) do
 		if not cm.modulesRegistered.StackTracker[skill] then 
 			if skill == "CW" then rf.RegisterOutgoingCombatEvents() end
+			RegisterStackTrackerSkill(skill)
 			
-			cm.modulesRegistered.StackTracker[skill] = true
+			cm.modulesRegistered.StackTracker[skill] = id
 		end
 	end
 	rf.RegisterAbilityUpdaters()
@@ -424,10 +454,20 @@ function rf.UnregisterLATracker()
 	cm.modulesRegistered.LATracker = true
 end
 
+local function UnregisterStackTrackerSkill(skill)
+	em:UnregisterForEvent(cm.name..skill.."Stacks", EVENT_EFFECT_CHANGED)
+end
+
 function rf.UnregisterStackTracker()
-	for skill in pairs() do
-		if skill == "CW" and not (sv.Progressbar.inUse and sv.LATracker.inUse) then
-			rf.UnregisterOutgoingCombatEvents()
+	if not cm.modulesRegistered.StackTracker then return end
+	for skill in pairs(stack.SKILL_ATTRIBUTES) do
+		if cm.modulesRegistered.StackTracker[skill] ~= stack.trackedIds[skill] then
+			UnregisterStackTrackerSkill(skill)
+			if skill == "CW" and not (sv.Progressbar.inUse and sv.LATracker.inUse) then
+				rf.UnregisterOutgoingCombatEvents()
+			end
+			
+			cm.modulesRegistered.StackTracker[skill] = nil
 		end
 	end
 	if cm.modulesRegistered.StackTracker == {} then cm.modulesRegistered.StackTracker = nil end
