@@ -13,6 +13,59 @@ local trackerShouldBeVisible = false
 local sampleAnimationStarted = false
 local previousStack
 
+--StackTracker IDs for easy access
+
+local IDS = {
+	["Crux"] = 184220,
+	["BA"] = 203447,
+	["MW"] = 122658,
+	["GF"] = 122585,
+	["MR"] = 122586,
+	["RF"] = 122587,
+	["FS"] = 114131,
+	["RS"] = 117638,
+	["VS"] = 117625,
+	["FI"] = 91416,
+}
+
+function Stacks:GetCurrentNumStacksOnPlayer(skill)
+	local stacks = {
+		["Crux"] = 0,
+		["BA"] = 0,
+		["MW"] = 0,
+		["GF"] = 0,
+		["FS"] = 0,
+		["FI"] = 0,
+		["CW"] = 0,
+	}
+	
+	local abilityToCheck
+	if skill == "GF" and Stacks.morphs.GF then
+		abilityToCheck = IDS.GF[Stacks.morphs.GF]
+	elseif skill == "FS" and Stacks.morphs.FS then
+		abilityToCheck = IDS.FS[Stacks.morphs.FS]
+	elseif not (skill == "GF" or skill == "FS") then
+		abilityToCheck = IDS[skill]
+	else
+		return 0
+	end
+	if abilityToCheck then
+		for i=1,GetNumBuffs("player") do
+			local _,_,_,_,stack,_,_,_,_,_,abilityId = GetUnitBuffInfo("player", i)
+			if abilityId == abilityToCheck then
+				if skill == "FI" then
+					stacks[skill] = 1
+					break
+				end
+				stacks[skill] = stack
+			break 
+			end
+		end
+	end
+	-- end
+	return stacks[skill]
+end
+
 local function HideTimers(skill)
 	local ui = StackTracker.UI[skill].indicator
 	

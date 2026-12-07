@@ -1,6 +1,7 @@
 CombatMetronome = CombatMetronome or {}
 local em = EVENT_MANAGER
 local cm = CombatMetronome
+local ab = cm.Abilities
 local lat = cm.LATracker
 local stack = cm.StackTracker
 local pb = cm.Progressbar
@@ -16,7 +17,7 @@ local er = cm.eventsRegistered
 local rf = cm.RegisterFunctions
 
 function rf.RegisterUpdater()
-	if cm.eventsRegistered.updater then return end
+	if er.updater then return end
 	
 	em:RegisterForUpdate(cm.name.."Updater", 1000 / 60, function()
 		if sv.Progressbar.inUse then
@@ -32,18 +33,18 @@ function rf.RegisterUpdater()
 			stack.UpdateTimers()
 		end
 	end)
-	cm.eventsRegistered.updater = true
+	er.updater = true
 end
 
 function rf.UnregisterUpdater()
-	if not cm.eventsRegistered.updater then return end
+	if not er.updater then return end
 	
 	em:UnregisterForUpdate(cm.name.."Updater")
-	cm.eventsRegistered.updater = false
+	er.updater = false
 end
 
 function rf.RegisterMetadata()
-	if cm.eventsRegistered.metaData then return end
+	if er.metaData then return end
 	
 	em:RegisterForEvent(cm.name.."CombatStateChange", EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
 		cm.metaData.inCombat = inCombat == true
@@ -90,25 +91,25 @@ function rf.RegisterMetadata()
 		end
 	)
 	
-	cm.eventsRegistered.metaData = true
+	er.metaData = true
 end
 
 function rf.UnregisterMetadata()
-	if not cm.eventsRegistered.metaData then return end
+	if not er.metaData then return end
 	if sv.Progressbar.inUse or sv.Resources.inUse or sv.LATracker.inUse or stack.isActive then return end
 	
 	em:UnregisterForEvent(cm.name.."CombatStateChange", EVENT_PLAYER_COMBAT_STATE)
 	em:UnregisterForEvent(cm.name.."CharacterActivated", EVENT_PLAYER_ACTIVATED)
 	
-	cm.eventsRegistered.metaData = false
+	er.metaData = false
 end
 
 function rf.RegisterAbilityUpdaters()
-	if cm.eventsRegistered.abilityUpdaters then return end
+	if er.abilityUpdaters then return end
 	
-	em:RegisterForEvent(cm.name.."BarSwap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function(...)
-		if sv.Progressbar.inUse then pb.HandleBarSwap(...) end
-		if stack.isActive or sv.Progressbar.inUse then cm.Abilities.GetSlottedAbilities(...) end
+	em:RegisterForEvent(cm.name.."BarSwap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function(_, didActiveHotbarChange, _, hotbarCategory)
+		if sv.Progressbar.inUse then pb.HandleBarSwap(didActiveHotbarChange, hotbarCategory) end
+		if stack.isActive or sv.Progressbar.inUse then ab.GetSlottedAbilities(didActiveHotbarChange, hotbarCategory) end
 	end)
 	
 	em:RegisterForEvent(
@@ -116,7 +117,7 @@ function rf.RegisterAbilityUpdaters()
         EVENT_ARMORY_BUILD_RESTORE_RESPONSE,
         function(_, result, _)
 			-- callLater needed, since the abilities are only updated after the event fired
-			zo_callLater(function() cm.Abilities.AbilityUpdater() end, 10)
+			zo_callLater(function() ab.AbilityUpdater() end, 10)
 		end
     )
 	
@@ -127,19 +128,19 @@ function rf.RegisterAbilityUpdaters()
 			if result ~= RESPEC_RESULT_SUCCESS then
 				return
 			end
-			cm.Abilities.AbilityUpdater()
+			ab.AbilityUpdater()
         end
     )
 	
 	em:RegisterForEvent(cm.name.."FullSkillUpdate", EVENT_SKILLS_FULL_UPDATE, function() -- triggers after switching max resources to update ability costs
-        cm.Abilities.AbilityUpdater()
+        ab.AbilityUpdater()
     end)
 	
-	cm.eventsRegistered.abilityUpdaters = true
+	er.abilityUpdaters = true
 end
 
 function rf.UnregisterAbilityUpdaters()
-	if not cm.eventsRegistered.abilityUpdaters then return end
+	if not er.abilityUpdaters then return end
 	if sv.Progressbar.inUse or sv.StackTracker.inUse then return end
 	
 	em:UnregisterForEvent(cm.name.."BarSwap", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
@@ -147,11 +148,11 @@ function rf.UnregisterAbilityUpdaters()
 	em:UnregisterForEvent(cm.name.."RespecResult", EVENT_SKILL_RESPEC_RESULT)
 	em:UnregisterForEvent(cm.name.."FullSkillUpdate", EVENT_SKILLS_FULL_UPDATE)
 	
-	cm.eventsRegistered.abilityUpdaters = false
+	er.abilityUpdaters = false
 end
 
 function rf.RegisterMostOfProgressbar()
-	if cm.eventsRegistered.mostOfProgressbar then return end
+	if er.mostOfProgressbar then return end
 	
 	em:RegisterForEvent(cm.name.."SlotUsed", EVENT_ACTION_SLOT_ABILITY_USED, function(_, slot)
 		-- if slot >2 and slot < 9 then self:HandleSlotUsed(_, slot) end
@@ -181,14 +182,14 @@ function rf.RegisterMostOfProgressbar()
 	end)
 	
 	em:RegisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT, function(_, craftType, _)
-		if craftType == CRAFTING_TYPE_SCRIBING then cm.Abilities.updateScribedSkills() end
+		if craftType == CRAFTING_TYPE_SCRIBING then ab.updateScribedSkills() end
 	end)
 	
-	cm.eventsRegistered.mostOfProgressbar = true
+	er.mostOfProgressbar = true
 end
 
 function rf.UnregisterMostOfProgressbar()
-	if not cm.eventsRegistered.mostOfProgressbar then return end
+	if not er.mostOfProgressbar then return end
 	
 	em:UnregisterForEvent(cm.name.."SlotUsed", EVENT_ACTION_SLOT_ABILITY_USED)
 	em:UnregisterForEvent(cm.name.."PlayerDead", EVENT_PLAYER_DEAD)
@@ -198,11 +199,11 @@ function rf.UnregisterMostOfProgressbar()
 	em:UnregisterForEvent(cm.name.."WeaponLockChange", EVENT_WEAPON_PAIR_LOCK_CHANGED)
 	em:UnregisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT)
 	
-	cm.eventsRegistered.mostOfProgressbar = false
+	er.mostOfProgressbar = false
 end
 
 function rf.RegisterItemsTracker()
-	if cm.eventsRegistered.itemTracker then return end
+	if er.itemTracker then return end
 	
 	em:RegisterForEvent(
 		cm.name.."InventoryItemUsed",
@@ -254,20 +255,20 @@ function rf.RegisterItemsTracker()
 		INVENTORY_UPDATE_REASON_DEFAULT
 	)
 	
-	cm.eventsRegistered.itemTracker = true
+	er.itemTracker = true
 end
 
 function rf.UnregisterItemsTracker()
-	if not cm.eventsRegistered.itemTracker then return end
+	if not er.itemTracker then return end
 	
 	em:UnregisterForEvent(cm.name.."InventoryItemUsed", EVENT_INVENTORY_ITEM_USED)
 	em:UnregisterForEvent(cm.name.."InventoryItemInfo", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
 	
-	cm.eventsRegistered.itemTracker = false
+	er.itemTracker = false
 end
 
 function rf.RegisterCollectiblesTracker()
-	if cm.eventsRegistered.collectiblesTracker then return end
+	if er.collectiblesTracker then return end
 	
 	em:RegisterForEvent(
 		cm.name.."CollectibleUsed",
@@ -292,19 +293,19 @@ function rf.RegisterCollectiblesTracker()
 		end
 	)
 	
-	cm.eventsRegistered.collectiblesTracker = true
+	er.collectiblesTracker = true
 end
 
 function rf.UnregisterCollectiblesTracker()
-	if not cm.eventsRegistered.collectiblesTracker then return end
+	if not er.collectiblesTracker then return end
 	
 	em:UnregisterForEvent(cm.name.."CollectibleUsed", EVENT_COLLECTIBLE_UPDATED)
 	
-	cm.eventsRegistered.collectiblesTracker = false
+	er.collectiblesTracker = false
 end
 
 function rf.RegisterSynergyTracker()
-	if cm.eventsRegistered.synergyTracker then return end
+	if er.synergyTracker then return end
 	
 	em:RegisterForEvent(
 		cm.name.."SynergyChanged",
@@ -322,11 +323,11 @@ function rf.RegisterSynergyTracker()
 	
 	rf.RegisterOutgoingCombatEvents()
 	
-	cm.eventsRegistered.synergyTracker = true
+	er.synergyTracker = true
 end
 
 function rf.RegisterOutgoingCombatEvents()
-	if cm.eventsRegistered.outgoingCombatEvents then return end
+	if er.outgoingCombatEvents then return end
 	
 	em:RegisterForEvent(cm.name.."OutgoingCombatEvents", EVENT_COMBAT_EVENT, function(...)
 		if cm.Progressbar.inUse then
@@ -340,15 +341,15 @@ function rf.RegisterOutgoingCombatEvents()
 		end
 	end)
 	em:AddFilterForEvent(cm.name.."OutgoingCombatEvents", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-	cm.eventsRegistered.outgoingCombatEvents = true
+	er.outgoingCombatEvents = true
 end
 
 function rf.UnregisterOutgoingCombatEvents()
-	if not cm.eventsRegistered.outgoingCombatEvents then return end
+	if not er.outgoingCombatEvents then return end
 	if sv.Progressbar.inUse or sv.LATracker.inUse or (cm.modulesRegistered.StackTracker and cm.modulesRegistered.StackTracker.CW) then return end
 	
 	em:UnregisterForEvent(cm.name.."OutgoingCombatEvents", EVENT_COMBAT_EVENT)
-	cm.eventsRegistered.outgoingCombatEvents = false
+	er.outgoingCombatEvents = false
 end
 
 function rf.RegisterProgressbar()
