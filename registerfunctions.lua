@@ -53,14 +53,14 @@ function rf.RegisterMetadata()
 		
 		if stack.isActive then
 			if sv.StackTracker.onlyInCombat and not inCombat then
-				for skill, _ in pairs(stack.availableSkills) do
+				for skill, _ in pairs(stack.trackedIds) do
 					stack.HideTracker(skill, stack.stacks[skill] == 0)
 				end
 			end
 			-- reset unlocked status on StackTrackers upon inCombat change
 			if sv.StackTracker.isUnlocked then
 				sv.StackTracker.isUnlocked = false
-				for skill, _ in pairs(stack.availableSkills) do
+				for skill, _ in pairs(stack.trackedIds) do
 					if stack.UI[skill] then 
 						stack.UI[skill].stacksWindow:SetMovable(false)
 					end
@@ -81,8 +81,8 @@ function rf.RegisterMetadata()
 			
 			if stack.isActive then
 				-- Get current stack count if you left an instance
-				for skill, _ in pairs(stack.availableSkills) do
-					if stack.availableSkills[skill] and stack.slottedSkills[skill] and sv.StackTracker[skill].tracked then
+				for skill, _ in pairs(stack.trackedIds) do
+					if stack.trackedIds[skill] then
 						stack.stacks[skill] = stack.GetCurrentStacks(skill)
 						stack.ChangeStackCount(skill, stack.stacks[skill])
 					end
@@ -90,6 +90,8 @@ function rf.RegisterMetadata()
 			end
 		end
 	)
+	
+	rf.RegisterAbilityUpdaters()
 	
 	er.metaData = true
 end
@@ -100,6 +102,7 @@ function rf.UnregisterMetadata()
 	
 	em:UnregisterForEvent(cm.name.."CombatStateChange", EVENT_PLAYER_COMBAT_STATE)
 	em:UnregisterForEvent(cm.name.."CharacterActivated", EVENT_PLAYER_ACTIVATED)
+	rf.UnregisterAbilityUpdaters()
 	
 	er.metaData = false
 end
@@ -356,7 +359,7 @@ function rf.RegisterProgressbar()
 	if cm.modulesRegistered.Progressbar then return end
 	
 	rf.RegisterMetadata()
-	rf.RegisterAbilityUpdaters()
+	-- rf.RegisterAbilityUpdaters()
 	rf.RegisterUpdater()
 	rf.RegisterMostOfProgressbar()
 	
@@ -422,7 +425,7 @@ function rf.RegisterStackTracker()
 			cm.modulesRegistered.StackTracker[skill] = id
 		end
 	end
-	rf.RegisterAbilityUpdaters()
+	-- rf.RegisterAbilityUpdaters()
 	rf.RegisterMetadata()
 end
 

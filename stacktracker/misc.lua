@@ -135,9 +135,13 @@ stack.SKILL_ATTRIBUTES = {
 
 stack.MORPH_IDS = {}
 stack.BUFF_IDS = {}
+stack.SKILL_LINE_IDS = {}
 
 do
 	for skill, entry in pairs(stack.SKILL_ATTRIBUTES) do
+		for _, id in ipairs(entry.skillLineId) do
+			stack.SKILL_LINE_IDS[id] = skill
+		end
 		if skill ~= "Crux" then
 			if entry.id.ability then
 				stack.ALL_IDS[entry.id.ability] = skill
@@ -158,55 +162,34 @@ do
 			end
 		end
 		-- create default SV entries
-		CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill] = {
+		cm.DEFAULT_SAVED_VARS.StackTracker[skill] = {
 			tracked = false,
 			hideInPVP = false,
 			alpha = 1,
 			indicatorSize = 30,
 			playSound = false,
 			volume = 2,
-			sound = "ABILITY_COMPANION_ULTIMATE_READY",
+			sound = "Ability_Companion_Ultimate_Ready",
 			hightlightOnFullStacks = true,
-		}
-		if entry.duration then
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].showTimer = true
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].showTimerBar = true
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].timerBarOrientation = "LEFT"
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].animateTimer = false
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].soundReminder = false
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].expirationSound = "Dialog_Decline"
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].reminderVolume = 2
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].expirationTimer = 500
-			CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill].remindersOnlyInCombat = true
-		end
-	end
-	
-	for skill, _ in pairs(CombatMetronome.StackTracker.SKILL_ATTRIBUTES) do
-		local skillOptions = {}
-		skillOptions[skill] = {
-			tracked = false,
 			xOffset = 0,
 			yOffset = 0,
-			indicatorSize = 25,
-			hideInPVP = false,
-			playSound = false,
-			sound = "Ability_Companion_Ultimate_Ready",
-			hightlightOnFullStacks = false,
-			volume = 1,
-			alpha = 1,
 		}
-		if CombatMetronome.StackTracker.SKILL_ATTRIBUTES[skill].duration then
-			skillOptions[skill].showTimerBar = false
-			skillOptions[skill].timerBarOrientation = "LEFT"
-			skillOptions[skill].showTimer = false
-			skillOptions[skill].animateTimer = false
-			skillOptions[skill].soundReminder = false
-			skillOptions[skill].reminderVolume = 100
-			skillOptions[skill].expirationSound = "GroupElection_Requested"
-			skillOptions[skill].expirationTimer = 1.5
-			skillOptions[skill].remindersOnlyInCombat = false
+		if entry.duration then
+			local durationEntries = {
+				showTimer = true,
+				showTimerBar = true,
+				timerBarOrientation = "LEFT",
+				animateTimer = false,
+				soundReminder = false,
+				expirationSound = "Dialog_Decline",
+				reminderVolume = 2,
+				expirationTimer = 500,
+				remindersOnlyInCombat = true,
+			}
+			for i, j in pairs(durationEntries) do
+				cm.DEFAULT_SAVED_VARS.StackTracker[skill][i] = j
+			end
 		end
-		CombatMetronome.DEFAULT_SAVED_VARS.StackTracker[skill] = skillOptions[skill]
 	end
 	
 	for var, entry in pairs(defaults) do

@@ -21,3 +21,24 @@ function cm.formatZOSString(str, formatter)
 		return zo_strformat(SI_USE_SYNERGY, str)
 	end
 end
+
+function cm.findMenuPosition(mod, reference)
+	if cm[mod].panel then
+		local panelControls = cm[mod].panel.controlsToRefresh
+		for i = 1, #panelControls do
+			local control = panelControls[i]
+			if (control.data and control.data.reference == reference) then
+				return control
+			end
+		end
+	elseif mod == "General" and cm.panel then
+		local panelControls = cm.panel.controlsToRefresh
+		for i = 1, #panelControls do
+			local control = panelControls[i]
+			if (control.data and control.data.reference == reference) then
+				return control
+			end
+		end
+	end
+	return
+end

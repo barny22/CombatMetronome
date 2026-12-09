@@ -1,3 +1,8 @@
+2026-12-09 v2.0.0
+!  Complete addon restructuring
+!  Eliminated the central library entirely
+!  Limited the amount of events/updaters registered to boost performance
+
 2026-11-29 v1.7.8
 +  Added crystal weapon to trackable stackable abilities
 +  Added opacity settings for stack trackers

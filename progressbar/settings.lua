@@ -942,6 +942,7 @@ local options = {
 					CombatMetronome.debug:Print("Selected skill '"..skillData.name.."'. ID: "..skillData.id)
 					self:UpdateAdjustChoices()
 				end,
+				reference = "AbilityAdjustListDropdown",
 			},
 			{
 				type = "button",

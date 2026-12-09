@@ -8,7 +8,12 @@ local stack = cm.StackTracker
 local res = cm.Resources
 
 -- ab.currentlyEquippedAbilities = {data = {}, list = {}}
-ab.currentlyActiveSkillLines = {}
+-- ab.currentlyActiveSkillLines = {}
+
+local menusToRefresh = {
+	Progressbar = "AbilityAdjustListDropdown",
+	General = "AbilityWhitelistDropdown",
+}
 
 local hotbarCategories = {
 	-- category - slotsToUpdate
@@ -21,33 +26,50 @@ local hotbarCategories = {
 	[HOTBAR_CATEGORY_WEREWOLF] = ["HOTBAR_CATEGORY_WEREWOLF"],
 }
 
-local function GetActiveSkillLineIds()
-	ab.currentlyActiveSkillLines = {}
+-- local function GetActiveSkillLineIds()
+	-- ab.currentlyActiveSkillLines = {}
+	-- for i= 1, GetNumSkillLines() do
+		-- local _,_,isActive = GetSkillLineDynamicInfo(SKILL_TYPE_CLASS, i)
+		-- if isActive then
+			-- local id = GetSkillLineId(SKILL_TYPE_CLASS,i)
+			
+			-- ab.currentlyActiveSkillLines[id] = true
+			
+			-- if #ab.currentlyActiveSkillLines == 3 then break end
+		-- end
+	-- end
+-- end
+
+local function GetAvailableSkills()
+	local availableSkills = {}
 	for i= 1, GetNumSkillLines() do
 		local _,_,isActive = GetSkillLineDynamicInfo(SKILL_TYPE_CLASS, i)
 		if isActive then
 			local id = GetSkillLineId(SKILL_TYPE_CLASS,i)
 			
-			ab.currentlyActiveSkillLines[id] = true
+			if stack.SKILL_LINE_IDS[id] then availableSkills[stack.SKILL_LINE_IDS[id]] = true end
 			
-			if #ab.currentlyActiveSkillLines == 3 then break end
+			if #availableSkills == 3 then break end
 		end
 	end
+	return availableSkills
 end
 
 local function AreStackableAbilitiesActive()
-	local isActive = stack.isActive
-	for skill, tbl in pairs(cm.StackTracker.SKILL_ATTRIBUTES) do
-		for i = 1, #tbl.skillLineId do
-			if ab.currentlyActiveSkillLines[tbl.skillLineId[i]] then
-				stack.availableSkills[skill] = true
-				break
-			end
-			stack.availableSkills[skill] = nil
-		end
-	end
-	for skill in pairs(stack.availableSkills) do
-		if sv.StackTracker[skill].tracked and skill ~= "Crux" then
+	local isActive = false
+	-- for skill, tbl in pairs(cm.StackTracker.SKILL_ATTRIBUTES) do
+		-- for i = 1, #tbl.skillLineId do
+			-- if ab.currentlyActiveSkillLines[tbl.skillLineId[i]] then
+				-- stack.availableSkills[skill] = true
+				-- break
+			-- end
+			-- stack.availableSkills[skill] = nil
+		-- end
+		-- if #stack.availableSkills == 3 then break end
+	-- end
+	local availableSkills = GetAvailableSkills()
+	for skill in pairs(availableSkills) do
+		if sv.StackTracker[skill].tracked then
 			local morph = ""
 			if skill == "GF" then
 				morph = stack.GetActiveMorphData("GF")
@@ -57,14 +79,18 @@ local function AreStackableAbilitiesActive()
 				morph = skill
 			end
 			for _, as in ipairs(ab.currentlyEquippedAbilities.data) do
-				if stack.ALL_IDS[as.id] then
+				if skill == "Crux" and stack.ABILITIES_USING_OR_GENERATING_CRUX[as.id] then
+					if stack.trackedIds["Crux"] then break end
+					stack.trackedIds["Crux"] = stack.SKILL_ATTRIBUTES.Crux.id
+					isActive = true
+					break
+				elseif stack.ALL_IDS[as.id] then
 					stack.trackedIds[skill] = stack.BUFF_IDS[morph]
 					isActive = true
 					break
 				end
 			end
 		end
-		if #stack.availableSkills == 3 then break end
 	end
 	stack.isActive = isActive
 end
@@ -74,7 +100,8 @@ function ab.AbilityUpdater()
 	ab.BuildListOfCurrentlyEquippedAbilities()
 	
 	if sv.StackTracker.inUse then
-		GetActiveSkillLineIds()
+		-- GetActiveSkillLineIds()
+		-- GetAvailableSkills()
 		stack.trackedIds = {}
 		AreStackableAbilitiesActive()
 		cm.RegisterFunctions.UnregisterStackTracker()
@@ -84,6 +111,7 @@ end
 
 local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategory)
     local actionSlots = {}  -- Create a table to store action slots
+	local newAbilityList = {}
 	
 	local function IsAlreadyInList(id)
 		for i, entry in ipairs(actionSlots) do
@@ -95,7 +123,13 @@ local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategor
 	local hotbarsToStore = {}
 	table.insert(hotbarsToStore, hotbarCategory)
 	if additionalHotbarCategory then table.insert(hotbarsToStore, additionalHotbarCategory) end
-		
+	
+	-- reset execute threshold if needed
+	if sv.Resources.showExecuteReminder then
+		res.executeAbilityThreshold = 0
+	end
+
+	local numAbilities = 0
 
     for _, j in ipairs(hotbarsToStore) do
         for i = 3, 8 do
@@ -108,10 +142,6 @@ local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategor
 					actionSlot.id = GetAbilityIdForCraftedAbilityId(GetSlotBoundId(i, j))
 				else
 					actionSlot.id = GetSlotBoundId(i, j)
-					if stack.ABILITIES_USING_OR_GENERATING_CRUX[actionSlot.id] and sv.StackTracker.Crux.tracked and not stack.trackedIds["Crux"] then
-						stack.trackedIds["Crux"] = stack.SKILL_ATTRIBUTES.Crux.id
-						stack.isActive = true
-					end
 				end
 				if (actionSlot.id ~= 0) and not IsAlreadyInList(actionSlot.id) then
 					actionSlot.icon = GetAbilityIcon(actionSlot.id)
@@ -122,11 +152,43 @@ local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategor
 					table.insert(actionSlots, actionSlot)  -- Add the current action slot to the table
 					if not ab.cache[actionSlot.id] then ab.CacheId(actionSlot.id) end
 				end
+				
+				-- while we're at it, might as well get all the tracked ids for stack tracker
+				if sv.StackTracker.inUse then
+					if stack.ALL_IDS[actionSlot.id] and sv.StackTracker[stack.ALL_IDS[actionSlot.id]].tracked then
+						stack.trackedIds[stack.ALL_IDS[actionSlot.id]] = stack.MORPH_IDS[actionSlot.id] and stack.BUFF_IDS[stack.MORPH_IDS[actionSlot.id]] or stack.BUFF_IDS[stack.ALL_IDS[actionSlot.id]]
+					elseif stacks.ABILITIES_USING_OR_GENERATING_CRUX[actionSlot.id] and sv.StackTracker.Crux.tracked then
+						stack.trackedIds.Crux = stack.BUFF_IDS.Crux
+					end
+				end
+				
+				-- calculate execute threshold if needed
+				if sv.Resources.showExecuteReminder and res.EXECUTE_ABILITIES[actionSlot.id] then
+					res.executeAbilityThreshold = math.max(res.EXECUTE_ABILITIES[actionSlot.id], res.executeAbilityThreshold)
+				end
+				
+				numAbilities = numAbilities +1
+				-- also build the list of equipped abilities for the menu instead of iterating through the list later again
+				newAbilityList[numAbilities] = tostring("|t20:20:"..actionSlot.icon.."|t "..actionSlot.name)
 			end
         end
     end
+	
+	if res.executeAbilityThreshold ~= 0 then ab.CalculateExecuteThreshold() end
+	
+	local currentlyEquipped = { data = actionSlots, list = newAbilityList}
 
-    return actionSlots
+    return currentlyEquipped
+end
+
+local function RefreshMenuLists()	
+	for panel, reference in pairs(panelOptions) do
+		local control = cm.findMenuPosition(panel, reference)
+		if control then
+			control:UpdateChoices()
+			control:UpdateValue()
+		end
+	end
 end
 
 function ab.GetSlottedAbilities(didActiveHotbarChange, hotbarCategory)
@@ -137,59 +199,13 @@ function ab.GetSlottedAbilities(didActiveHotbarChange, hotbarCategory)
 	
 	if hotbarCategories[hotbarCategory] then
 		if hotbarCategory == HOTBAR_CATEGORY_PRIMARY or hotbarCategory == HOTBAR_CATEGORY_BACKUP then
-			ab.currentlyEquippedAbilities.data = StoreAbilitiesOnActionBar(HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP)
+			ab.currentlyEquippedAbilities = StoreAbilitiesOnActionBar(HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP)
 		else
-			ab.currentlyEquippedAbilities.data = StoreAbilitiesOnActionBar(hotbarCategory)
+			ab.currentlyEquippedAbilities = StoreAbilitiesOnActionBar(hotbarCategory)
 		end
 	end
 	
-	ab.BuildListOfCurrentlyEquippedAbilities()
-end
-
-function ab.BuildListOfCurrentlyEquippedAbilities()
-	res.executeAbilityThreshold = 0
-		
-	-- clear current list
-	if ab.currentlyEquippedAbilities.list then
-		for i in pairs(ab.currentlyEquippedAbilities.list) do ab.currentlyEquippedAbilities.list[i] = nil end
-	end
-	
-	if not ab.currentlyEquippedAbilities.list then ab.currentlyEquippedAbilities.list = {} end
-	
-	local executeAbilityFound = false
-	for i, skill in ipairs(ab.currentlyEquippedAbilities.data) do
-		ab.currentlyEquippedAbilities.list[i] = tostring("|t20:20:"..skill.icon.."|t "..skill.name)
-			
-		-- EXECUTE check
-		if res.EXECUTE_ABILITIES[skill.id] then
-			-- CombatMetronome.debug:Print("Execute ability found, adjusting execute threshold")
-			res.executeAbilityThreshold = math.max(res.EXECUTE_ABILITIES[skill.id], res.executeAbilityThreshold)
-		end
-		
-	end
-	ab.CalculateExecuteThreshold()
-	
-	-- refresh equipped ability list
-	local panelOptions = {
-		Progressbar = "Currently equipped abilities:",
-		General = "Add ability ID to debug whitelist",
-	}
-	
-	for panel, option in pairs(panelOptions) do
-		if self.menu.panels and self.menu.panels[panel] then
-			local panelControls = self.menu.panels[panel].controlsToRefresh
-			for i = 1, #panelControls do
-				local control = panelControls[i]
-				if (control.data and control.data.name == option) then
-					-- CombatMetronome.debug:Print("Updating currently equipped skills")
-					-- self.currentlyEquippedAbilities = self:BuildListOfCurrentlyEquippedAbilities()
-					control:UpdateChoices()
-					control:UpdateValue()
-					break
-				end
-			end
-		end
-	end
+	RefreshMenuLists()
 end
 
 function ab.CalculateExecuteThreshold()

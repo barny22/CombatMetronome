@@ -224,9 +224,10 @@ local options = {
 					if not sv.debug.abilityWhitelist.ids[skillData.id] then
 						table.insert(sv.debug.abilityWhitelist.list, selectedSkill)
 						sv.debug.abilityWhitelist.ids[skillData.id] = true
-						UpdateDebugListChoices()
+						-- UpdateDebugListChoices()
 					end
 				end,
+				reference = "AbilityWhitelistDropdown",
 			},
 			{
 				type = "dropdown",
@@ -249,7 +250,7 @@ local options = {
 								sv.debug.abilityWhitelist.ids[skillData.id] = nil
 							end
 							table.remove(sv.debug.abilityWhitelist.list, i)
-							UpdateDebugListChoices()
+							-- UpdateDebugListChoices()
 							break
 						end
 					end
