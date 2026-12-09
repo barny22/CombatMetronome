@@ -2,70 +2,59 @@ CombatMetronome = CombatMetronome or {}
 local cm = CombatMetronome
 cm.StackTracker =  {}
 local stack = cm.StackTracker
+local sv = cm.SV.StackTracker
 
-function stack.GetActiveMorphData(baseSkill)
-	local morph
-	local _,index,_,_,_,_ = GetAbilityProgressionXPInfoFromAbilityId(stack.SKILL_ATTRIBUTES[baseSkill].baseId)
+-- function stack.GetActiveMorphData(baseSkill)
+	-- local morph
+	-- local _,index,_,_,_,_ = GetAbilityProgressionXPInfoFromAbilityId(stack.SKILL_ATTRIBUTES[baseSkill].baseId)
 	-- morphId = GetSkillAbilityIndicesFromProgressionIndex(index)
-	local _,morphId,_ = GetAbilityProgressionInfo(index)
-	if baseSkill == "FS" then
-		if morphId == 1 then morph = "VS"
-		elseif morphId == 2 then morph = "RS"
-		else morph = "FS"
-		end
-		stack.UpdateMorphData(baseSkill, morph)
-	elseif baseSkill == "GF" then
-		if morphId == 1 then
-			morph = "RF"
-			stack.SKILL_ATTRIBUTES.GF.activation = 4
-		elseif morphId == 2 then
-			morph = "MR"
-			stack.SKILL_ATTRIBUTES.GF.activation = 5
-		else
-			morph = "GF"
-			stack.SKILL_ATTRIBUTES.GF.activation = 5
-		end
-		stack.UpdateMorphData(value, morph)
-	end
-	return morph
-end
+	-- local _,morphId,_ = GetAbilityProgressionInfo(index)
+	-- if baseSkill == "FS" then
+		-- if morphId == 1 then morph = "VS"
+		-- elseif morphId == 2 then morph = "RS"
+		-- else morph = "FS"
+		-- end
+		-- stack.UpdateMorphData(baseSkill, morph)
+	-- elseif baseSkill == "GF" then
+		-- if morphId == 1 then
+			-- morph = "RF"
+			-- stack.SKILL_ATTRIBUTES.GF.activation = 4
+		-- elseif morphId == 2 then
+			-- morph = "MR"
+			-- stack.SKILL_ATTRIBUTES.GF.activation = 5
+		-- else
+			-- morph = "GF"
+			-- stack.SKILL_ATTRIBUTES.GF.activation = 5
+		-- end
+		-- stack.UpdateMorphData(value, morph)
+	-- end
+	-- return morph
+-- end
 
-function Stacks:GetCurrentNumStacksOnPlayer(skill)
-	local stacks = {
-		["Crux"] = 0,
-		["BA"] = 0,
-		["MW"] = 0,
-		["GF"] = 0,
-		["FS"] = 0,
-		["FI"] = 0,
-		["CW"] = 0,
-	}
-	
-	local abilityToCheck
-	if skill == "GF" and Stacks.morphs.GF then
-		abilityToCheck = IDS.GF[Stacks.morphs.GF]
-	elseif skill == "FS" and Stacks.morphs.FS then
-		abilityToCheck = IDS.FS[Stacks.morphs.FS]
-	elseif not (skill == "GF" or skill == "FS") then
-		abilityToCheck = IDS[skill]
-	else
+function stack.GetCurrentNumStacksOnPlayer(skill)
+	local idToCheck
+	if skill == "GF" or "FS" then
+		idToCheck = stack.BUFF_IDS[stack.activeMorphs[skill]]
+	elseif skill = "CW" then
 		return 0
+	else
+		idToCheck = stack.BUFF_IDS[skill]
 	end
-	if abilityToCheck then
+	if idToCheck then
 		for i=1,GetNumBuffs("player") do
 			local _,_,_,_,stack,_,_,_,_,_,abilityId = GetUnitBuffInfo("player", i)
-			if abilityId == abilityToCheck then
+			if abilityId == idToCheck then
 				if skill == "FI" then
-					stacks[skill] = 1
+					stacks = 1
 					break
 				end
-				stacks[skill] = stack
+				stacks = stack
 			break 
 			end
 		end
 	end
 	-- end
-	return stacks[skill]
+	return stacks
 end
 
 	-------------------------------
@@ -94,139 +83,142 @@ local function HideTimers(skill)
 	ui.timerBarTimer:SetHidden(true)
 end
 
-function StackTracker:HandleEffectChanged(_,changeType, _, _, _, beginTime, endTime, stackCount, _, _, _, _, _, _, _, aId, _)	
-	if not self.trackedIds[aId] then return end
+function stack.HandleEffectChanged(_,changeType, _, _, _, beginTime, endTime, stackCount, _, _, _, _, _, _, _, aId, _)	
+	if not stack.trackedIds[aId] then return end
 	
-	local attributes = self.SKILL_ATTRIBUTES[self.trackedIds[aId]]
-	local sv = CombatMetronome.SV.StackTracker[self.trackedIds[aId]]
+	local skill = stack.trackedIds[aId]
+	local attributes = stack.SKILL_ATTRIBUTES[skill]
+	local sv = sv[skill]
 	local needsTimer = (sv.showTimer or sv.showTimerBar)
 	
 	local iMax = attributes.iMax
-	if self.trackedIds[aId] == "FI" then 
+	if skill == "FI" then 
 		stackCount = 1
-	elseif self.trackedIds[aId] == "FS" and stackCount == 3 then
+	elseif skill == "FS" and stackCount == 3 then
 		stackCount = 0
-	elseif self.trackedIds[aId] == "CW" and changeType == EFFECT_RESULT_GAINED then
+	elseif skill == "CW" and changeType == EFFECT_RESULT_GAINED then
 		stackCount = 3
 	end
 	-- if CombatMetronome.SV.debug.enabled then CombatMetronome.debug:Print("Found matching id, initiating stackCount change") end
 	if changeType == EFFECT_RESULT_FADED then
 		-- prevent stack count change when buff is recast
-		if attributes.countdown and self.timers and self.timers[self.trackedIds[aId]] and self.timers[self.trackedIds[aId]].endTime - GetGameTimeSeconds() ~= 0 then return end
+		if attributes.countdown and stack.timers and stack.timers[skill] and stack.timers[skill].endTime - GetGameTimeSeconds() ~= 0 then return end
 		stackCount = 0
 	end
-	self:ChangeStackCount(self.trackedIds[aId], stackCount)
+	stack.ChangeStackCount(skill, stackCount)
 	if needsTimer and (beginTime ~= endTime) and stackCount ~= 0 then
-		if not self.timers then self.timers = {} end
-		self.timers[self.trackedIds[aId]] = {
+		if not stack.timers then stack.timers = {} end
+		stack.timers[skill] = {
 			["duration"] = endTime - beginTime,
 			["endTime"] = endTime
 		}
-		if not self.timerUpdaterRegistered then
-			self:RegisterTimerUpdater()
-		end
+		stack.hasActiveTimers = true
 	elseif needsTimer and stackCount == 0 then
-		HideTimers(self.trackedIds[aId])
+		HideTimers(skill)
+		stack.timers[skill] = nil
+		if not next(stack.timers) then stack.hasActiveTimers = false end
 	end
 end
 
 -- function StackTracker:HandleHotbarChangeRequested(_,aId,_,_)
 	-- local morph = Util.Stacks.morphs.FS
 	-- for i=2,3 do
-		-- if self.SKILL_ATTRIBUTES.FS.id[morph].ability[i] then
-			-- self:ChangeStackCount("FS", i-1)
+		-- if stack.SKILL_ATTRIBUTES.FS.id[morph].ability[i] then
+			-- stack:ChangeStackCount("FS", i-1)
 			-- break
 		-- end
 	-- end
 -- end
 
-function StackTracker:ChangeStackCount(skill, stackCount)
-	if not self.UI[skill] then
-		if CombatMetronome.SV.debug.enabled then CombatMetronome.debug:Print("Tried to change "..skill.." stackCount without UI initialized") end
+function stack.ChangeStackCount(skill, stackCount)
+	if not stack.UI[skill] then
+		if cm.SV.debug.enabled then cm.debug:Print("Tried to change "..skill.." stackCount without UI initialized") end
 		return
 	else
-		self:HideTracker(skill, false)
+		stack.HideTracker(skill, false)
 	end
-	local attributes = self.SKILL_ATTRIBUTES[skill]
-	local sv = CombatMetronome.SV.StackTracker[skill]
-	local oneOff = attributes.activation - 1
-	local animStart = not self.UI[skill].indicator[attributes.activation].controls.highlightAnimation:IsControlHidden()
-	previousStack = self.stacks[skill]
-	self.stacks[skill] = stackCount
+	local attributes = stack.SKILL_ATTRIBUTES[skill]
+	local activation
+	if skill == "GF" or skill == "FS" then
+		attributes.activation[stack.activeMorphs[skill]]
+	else
+		activation = attributes.activation
+	end
+	local sv = sv[skill]
+	local oneOff = activation - 1
+	local animStart = not stack.UI[skill].indicator[activation].controls.highlightAnimation:IsControlHidden()
+	previousStack = stack.stacks[skill]
+	stack.stacks[skill] = stackCount
 	
 	
-	for i=1,#self.UI[skill].indicator do 
-		self.UI[skill].indicator[i].Deactivate()
-		self.UI[skill].indicator[i].SetAnimationHidden(true)
+	for i=1,#stack.UI[skill].indicator do 
+		stack.UI[skill].indicator[i].Deactivate()
+		stack.UI[skill].indicator[i].SetAnimationHidden(true)
 	end
 	if sv.hightlightOnFullStacks then											--Animation when stacks are full
-		if stackCount >= attributes.activation and not animStart then
-			for i=1,#self.UI[skill].indicator do
-				self.UI[skill].indicator[i].Animate()
+		if stackCount >= activation and not animStart then
+			for i=1,#stack.UI[skill].indicator do
+				stack.UI[skill].indicator[i].Animate()
 			end
 			animStart = true
-		elseif animStart == true and stackCount < attributes.activation then
-			for i=1,#self.UI[skill].indicator do
-				self.UI[skill].indicator[i].StopAnimation()
+		elseif animStart == true and stackCount < activation then
+			for i=1,#stack.UI[skill].indicator do
+				stack.UI[skill].indicator[i].StopAnimation()
 			end
 			animStart = false
 		end
 	end
 	for i=1,stackCount do
-		self.UI[skill].indicator[i].Activate()
-		if animStart then self.UI[skill].indicator[i].SetAnimationHidden(false) end
+		stack.UI[skill].indicator[i].Activate()
+		if animStart then stack.UI[skill].indicator[i].SetAnimationHidden(false) end
 	end
 	if sv.playSound then														--Sound cue when stacks are full
 		if attributes.countdown and previousStack ~= 0 and stackCount == 0 then
 			for i = 1, math.min(sv.volume, 30) do
 				PlaySound(SOUNDS[sv.sound])
 			end
-		elseif previousStack == oneOff and stackCount == attributes.activation then
+		elseif previousStack == oneOff and stackCount == activation then
 			for i = 1, math.min(sv.volume, 30) do
 				PlaySound(SOUNDS[sv.sound])
 			end
 		end
 	end
 	-- when there are no stacks, timer should also be 0
-	if stackCount == 0 and self.timers and self.timers[skill] then
-		self.timers[skill] = nil
+	if stackCount == 0 and stack.timers and stack.timers[skill] then
+		stack.timers[skill] = nil
 		HideTimers(skill)
+		if not next(stack.timers) then stack.hasActiveTimers = false end
 	end
 	if not CombatMetronome.SV.StackTracker.isUnlocked and not CombatMetronome.inCombat and CombatMetronome.SV.StackTracker.onlyInCombat and stackCount == 0 then
-		self:HideTracker(skill, true)
+		stack:HideTracker(skill, true)
 	end
 end
 
 local function TimerSize(skill, multiplier, size)
 	local ui = StackTracker.UI[skill].indicator
 	ui.timer:SetDimensions(size*1.5*multiplier, size*multiplier)
-	ui.timer:SetFont(Util.Text.getFontString(tostring("$(BOLD_FONT)"), size*multiplier, "outline"))
+	ui.timer:SetFont(cm.createFontString(size*multiplier))
 	-- ui.TimerBarAnchors()
 end
 
-function StackTracker:UpdateTimers()
-	if (not self.timers or (self.timers and not next(self.timers))) then
-		for _, skill in pairs(self.trackedIds) do
-			if self.UI[skill].indicator.timer then
+function stack.UpdateTimers()
+	if (not stack.timers or (stack.timers and not next(stack.timers))) then
+		for _, skill in pairs(stack.trackedIds) do
+			if stack.UI[skill].indicator.timer then
 				HideTimers(skill)
 			end
 		end
-		-- unregister timer updater if neccessary
-		if self.timerUpdaterRegistered then
-			self:UnregisterTimerUpdater()
-			self.timerUpdaterRegistered = false
-		end
+		stack.hasActiveTimers = false
 		return
 	end
 	
 	local time = GetGameTimeSeconds()
-	local shouldBeRegistered = false
 	
-	for skill, entry in pairs(self.timers) do
+	for skill, entry in pairs(stack.timers) do
 		local timeLeft = entry.endTime-time
-		-- local needsTimer = (self.stacks[skill] ~= 0) and timeLeft > 0
-		local sv = CombatMetronome.SV.StackTracker[skill]
-		local ui = self.UI[skill].indicator
+		-- local needsTimer = (stack.stacks[skill] ~= 0) and timeLeft > 0
+		local sv = sv[skill]
+		local ui = stack.UI[skill].indicator
 		
 		local function CalculateTimer(timeleft)
 			local str
@@ -238,23 +230,25 @@ function StackTracker:UpdateTimers()
 			return str
 		end
 		
-		if (self.stacks[skill] == 0) or (entry.endTime < time) then
-			self.timers[skill] = nil
+		if (stack.stacks[skill] == 0) or (entry.endTime < time) then
+			stack.timers[skill] = nil
 			HideTimers(skill)
 			-- also change stackCount to 0 if not already done
-			if self.stacks[skill] ~= 0 then
-				self:ChangeStackCount(skill, 0)
+			if stack.stacks[skill] ~= 0 then
+				stack.ChangeStackCount(skill, 0)
+			end
+			if not next(stack.timers) then
+				stack.hasActiveTimers = false
+				return
 			end
 		else
-			shouldBeRegistered = true
-			
-			local doReminder = (sv.remindersOnlyInCombat and CombatMetronome.inCombat) or not sv.remindersOnlyInCombat
+			local doReminder = (sv.remindersOnlyInCombat and cm.metaData.inCombat) or not sv.remindersOnlyInCombat
 			if sv.showTimer then
 				ui.timer:SetHidden(false)
 				ui.timer:SetText(CalculateTimer(timeLeft))
 				
 				if sv.animateTimer and doReminder and timeLeft <= sv.expirationTimer then
-					local multiplier = (self.SKILL_ATTRIBUTES[skill].multiplier or 1)*(2+math.sin((timeLeft-sv.expirationTimer)*3*math.pi)/2)
+					local multiplier = (stack.SKILL_ATTRIBUTES[skill].multiplier or 1)*(2+math.sin((timeLeft-sv.expirationTimer)*3*math.pi)/2)
 					TimerSize(skill, multiplier, sv.indicatorSize)
 				else
 					TimerSize(skill, 1, sv.indicatorSize)
@@ -284,24 +278,4 @@ function StackTracker:UpdateTimers()
 			end
 		end
 	end
-	
-	if not shouldBeRegistered and self.timerUpdaterRegistered then self:UnregisterTimerUpdater() end
-end
-
-function StackTracker:RegisterTimerUpdater()	
-	EVENT_MANAGER:RegisterForUpdate(
-        self.name.."UpdateTimers",
-        1000 / 60,
-        function(...) self:UpdateTimers() end
-    )
-	self.timerUpdaterRegistered = true
-end
-
-function StackTracker:UnregisterTimerUpdater()
-	if not self.timerUpdaterRegistered then return end
-	
-	EVENT_MANAGER:UnregisterForUpdate(
-        self.name.."UpdateTimers")
-	
-	self.timerUpdaterRegistered = false
 end

@@ -59,7 +59,7 @@ stack.SKILL_ATTRIBUTES = {
 	GF = {
 		iMax = 5,
 		multiplier = 2,
-		activation = 5,
+		activation = {RF = 4, GF = 5, MR = 5}
 		icon = {
 			GF = "/esoui/art/icons/ability_nightblade_005.dds",
 			RF = "/esoui/art/icons/ability_nightblade_005_a.dds",

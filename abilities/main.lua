@@ -144,32 +144,35 @@ local function StoreAbilitiesOnActionBar(hotbarCategory, additionalHotbarCategor
 					actionSlot.id = GetSlotBoundId(i, j)
 				end
 				if (actionSlot.id ~= 0) and not IsAlreadyInList(actionSlot.id) then
-					actionSlot.icon = GetAbilityIcon(actionSlot.id)
-					actionSlot.name = cm.formatZOSString(GetAbilityName(actionSlot.id), "ability")
-					local sType, index = GetSpecificSkillAbilityKeysByAbilityId(actionSlot.id)
-					actionSlot.skillLine = GetSkillLineId(sType, index)
+					local ability = ab.CacheId(actionSlot.id)
+					
+					actionSlot.icon = ability.icon
+					actionSlot.name = ability.name
+					-- local sType, index = GetSpecificSkillAbilityKeysByAbilityId(actionSlot.id)
+					-- actionSlot.skillLine = GetSkillLineId(sType, index)
 
 					table.insert(actionSlots, actionSlot)  -- Add the current action slot to the table
-					if not ab.cache[actionSlot.id] then ab.CacheId(actionSlot.id) end
-				end
 				
-				-- while we're at it, might as well get all the tracked ids for stack tracker
-				if sv.StackTracker.inUse then
-					if stack.ALL_IDS[actionSlot.id] and sv.StackTracker[stack.ALL_IDS[actionSlot.id]].tracked then
-						stack.trackedIds[stack.ALL_IDS[actionSlot.id]] = stack.MORPH_IDS[actionSlot.id] and stack.BUFF_IDS[stack.MORPH_IDS[actionSlot.id]] or stack.BUFF_IDS[stack.ALL_IDS[actionSlot.id]]
-					elseif stacks.ABILITIES_USING_OR_GENERATING_CRUX[actionSlot.id] and sv.StackTracker.Crux.tracked then
-						stack.trackedIds.Crux = stack.BUFF_IDS.Crux
+					-- while we're at it, might as well get all the tracked ids for stack tracker
+					if sv.StackTracker.inUse then
+						if stack.ALL_IDS[actionSlot.id] and sv.StackTracker[stack.ALL_IDS[actionSlot.id]].tracked then
+							stack.trackedIds[stack.ALL_IDS[actionSlot.id]] = stack.MORPH_IDS[actionSlot.id] and stack.BUFF_IDS[stack.MORPH_IDS[actionSlot.id]] or stack.BUFF_IDS[stack.ALL_IDS[actionSlot.id]]
+							-- write down morph for later
+							if stack.MORPH_IDS[actionSlot.id] and (stack.ALL_IDS[actionSlot.id] == "GF" or stack.ALL_IDS[actionSlot.id] == "FS") then stack.activeMorphs[stack.ALL_IDS[actionSlot.id]] = stack.MORPH_IDS[actionSlot.id] end
+						elseif stacks.ABILITIES_USING_OR_GENERATING_CRUX[actionSlot.id] and sv.StackTracker.Crux.tracked then
+							stack.trackedIds.Crux = stack.BUFF_IDS.Crux
+						end
 					end
+					
+					-- calculate execute threshold if needed
+					if sv.Resources.showExecuteReminder and res.EXECUTE_ABILITIES[actionSlot.id] then
+						res.executeAbilityThreshold = math.max(res.EXECUTE_ABILITIES[actionSlot.id], res.executeAbilityThreshold)
+					end
+					
+					numAbilities = numAbilities +1
+					-- also build the list of equipped abilities for the menu instead of iterating through the list later again
+					newAbilityList[numAbilities] = cm.generateAbilityListName(actionSlot.id, actionSlot.name)
 				end
-				
-				-- calculate execute threshold if needed
-				if sv.Resources.showExecuteReminder and res.EXECUTE_ABILITIES[actionSlot.id] then
-					res.executeAbilityThreshold = math.max(res.EXECUTE_ABILITIES[actionSlot.id], res.executeAbilityThreshold)
-				end
-				
-				numAbilities = numAbilities +1
-				-- also build the list of equipped abilities for the menu instead of iterating through the list later again
-				newAbilityList[numAbilities] = tostring("|t20:20:"..actionSlot.icon.."|t "..actionSlot.name)
 			end
         end
     end

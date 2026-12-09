@@ -139,6 +139,10 @@ function rf.RegisterAbilityUpdaters()
         ab.AbilityUpdater()
     end)
 	
+	em:RegisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT, function(_, craftType, _)
+		if craftType == CRAFTING_TYPE_SCRIBING then ab.updateScribedSkills() end
+	end)
+	
 	er.abilityUpdaters = true
 end
 
@@ -150,6 +154,7 @@ function rf.UnregisterAbilityUpdaters()
 	em:UnregisterForEvent(cm.name.."ArmoryBuildRestore", EVENT_ARMORY_BUILD_RESTORE_RESPONSE)
 	em:UnregisterForEvent(cm.name.."RespecResult", EVENT_SKILL_RESPEC_RESULT)
 	em:UnregisterForEvent(cm.name.."FullSkillUpdate", EVENT_SKILLS_FULL_UPDATE)
+	em:UnregisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT)
 	
 	er.abilityUpdaters = false
 end
@@ -184,10 +189,6 @@ function rf.RegisterMostOfProgressbar()
 		-- self:HandleCooldownsUpdated()
 	end)
 	
-	em:RegisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT, function(_, craftType, _)
-		if craftType == CRAFTING_TYPE_SCRIBING then ab.updateScribedSkills() end
-	end)
-	
 	er.mostOfProgressbar = true
 end
 
@@ -200,7 +201,6 @@ function rf.UnregisterMostOfProgressbar()
 	em:UnregisterForEvent(cm.name.."MountedState", EVENT_MOUNTED_STATE_CHANGED)
 	em:UnregisterForEvent(cm.name.."CooldownsUpdated", EVENT_ACTION_UPDATE_COOLDOWNS)
 	em:UnregisterForEvent(cm.name.."WeaponLockChange", EVENT_WEAPON_PAIR_LOCK_CHANGED)
-	em:UnregisterForEvent(cm.name.."UpdateScribedSkills", EVENT_END_CRAFTING_STATION_INTERACT)
 	
 	er.mostOfProgressbar = false
 end

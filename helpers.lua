@@ -22,6 +22,10 @@ function cm.formatZOSString(str, formatter)
 	end
 end
 
+--------------
+---- menu ----
+--------------
+
 function cm.findMenuPosition(mod, reference)
 	if cm[mod].panel then
 		local panelControls = cm[mod].panel.controlsToRefresh
@@ -41,4 +45,14 @@ function cm.findMenuPosition(mod, reference)
 		end
 	end
 	return
+end
+
+function cm.generateAbilityListName(id, name)
+	local str
+	if name then
+		str = "|t20:20:"..GetAbilityIcon(id).."|t "..name
+	else
+		str = "|t20:20:"..GetAbilityIcon(id).."|t "..cm.formatZOSString(GetAbilityName(id), "ability")
+	end
+	return str
 end
